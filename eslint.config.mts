@@ -35,6 +35,8 @@ export default defineConfig(
             "@typescript-eslint/no-deprecated": "off",
             // raw gateway values are compared against enums
             "@typescript-eslint/no-unsafe-enum-comparison": "off",
+            // flags casts like `null as Guild` and the user's undici Dispatcher passed to fetch
+            "@typescript-eslint/no-unsafe-class-instance-assignment": "off",
             // flags type parameters that only exist to narrow the return type, e.g. Channel.from<TextChannel>()
             "@typescript-eslint/no-unnecessary-type-parameters": "off",
             // files are named after their class, e.g. DiscordHTTPError.ts
