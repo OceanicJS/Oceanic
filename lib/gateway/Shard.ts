@@ -220,7 +220,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
         }
         if (!this.client.shards.options.override.gatewayURLIsResumeURL && this.sessionID) {
             if (this.resumeURL === null) {
-                this.client.emit("warn", "Resume url is not currently present. Discord may disconnect you quicker.", this.id);
+                this.client.emit("warn", "Resume url is not currently present. Discord may disconnect you quicker.", this);
             }
 
             this.ws = new WebSocket(this.resumeURL ?? await this.client.shards["_gatewayURLForShard"](this), this.client.shards.options.ws);
@@ -245,7 +245,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
     private onPacket(packet: Types.GatewayRaw.AnyReceivePacket): void {
         if ("s" in packet && packet.s) {
             if (packet.s > this.sequence + 1 && this.ws && this.status !== "resuming") {
-                this.client.emit("warn", `Non-consecutive sequence (${this.sequence} -> ${packet.s})`, this.id);
+                this.client.emit("warn", `Non-consecutive sequence (${this.sequence} -> ${packet.s})`, this);
             }
 
             this.sequence = packet.s;
@@ -253,7 +253,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
 
         switch (packet.op) {
             case GatewayOPCodes.DISPATCH: {
-                this.client.emit("packet", packet, this.id);
+                this.client.emit("packet", packet, this);
                 this.manager.dispatcher["handle"](packet, this);
                 break;
             }
@@ -265,19 +265,19 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
 
             case GatewayOPCodes.INVALID_SESSION: {
                 if (packet.d) {
-                    this.client.emit("warn", "Session Invalidated. Session may be resumable, attempting to resume..", this.id);
+                    this.client.emit("warn", "Session Invalidated. Session may be resumable, attempting to resume..", this);
                     this.resume();
                 } else {
                     this.sequence = 0;
                     this.sessionID = null;
-                    this.client.emit("warn", "Session Invalidated. Session is not resumable, requesting a new session..", this.id);
+                    this.client.emit("warn", "Session Invalidated. Session is not resumable, requesting a new session..", this);
                     this.identify();
                 }
                 break;
             }
 
             case GatewayOPCodes.RECONNECT: {
-                this.client.emit("debug", "Reconnect requested by Discord.", this.id);
+                this.client.emit("debug", "Reconnect requested by Discord.", this);
                 this.disconnect(true);
                 break;
             }
@@ -300,7 +300,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
                     this.heartbeat();
                 }
 
-                this.client.emit("hello", packet.d.heartbeat_interval, this.id);
+                this.client.emit("hello", packet.d.heartbeat_interval, this);
                 break;
             }
 
@@ -314,7 +314,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
                 break;
             }
 
-            default: { this.client.emit("warn", `Unrecognized gateway packet: ${packet}`, this.id);
+            default: { this.client.emit("warn", `Unrecognized gateway packet: ${packet}`, this);
             }
         }
     }
@@ -324,7 +324,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
         let err: Error | undefined;
         let reconnect: boolean | undefined;
         if (code) {
-            this.client.emit("debug", `${code === 1000 ? "Clean" : "Unclean"} WS close: ${code}: ${reason}`, this.id);
+            this.client.emit("debug", `${code === 1000 ? "Clean" : "Unclean"} WS close: ${code}: ${reason}`, this);
             switch (code) {
                 case 1001: {
                     err = new GatewayError("CloudFlare WebSocket proxy restarting.", code);
@@ -426,7 +426,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
     }
 
     private onWSError(err: Error): void {
-        this.client.emit("error", err, this.id);
+        this.client.emit("error", err, this);
     }
 
     private async onWSMessage(data: Data): Promise<void> {
@@ -466,13 +466,13 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
                 this.onPacket(JSON.parse(String(buf)) as Types.GatewayRaw.AnyReceivePacket); return;
             }
         } catch (err) {
-            this.client.emit("error", err as Error, this.id);
+            this.client.emit("error", err as Error, this);
         }
     }
 
     private onWSOpen(): void {
         this.status = "handshaking";
-        this.client.emit("connect", this.id);
+        this.client.emit("connect", this);
         this.lastHeartbeatAck = true;
     }
 
@@ -504,7 +504,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
     /** Connect this shard. */
     async connect(): Promise<void> {
         if (this.ws && this.ws.readyState !== WebSocket.CLOSED) {
-            this.client.emit("error", new Error("Shard#connect called while existing connection is established."), this.id);
+            this.client.emit("error", new Error("Shard#connect called while existing connection is established."), this);
             return;
         }
         ++this.connectAttempts;
@@ -527,7 +527,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
             try {
                 if (reconnect && this.sessionID) {
                     if (this.ws.readyState === WebSocket.OPEN) {
-                        this.client.emit("debug", `Closing websocket (state: ${this.ws.readyState})`, this.id);
+                        this.client.emit("debug", `Closing websocket (state: ${this.ws.readyState})`, this);
                         this.ws.terminate();
                     } else {
                         this.ws.close(4999, "Reconnect");
@@ -536,7 +536,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
                     this.ws.close(1000, "Normal Close");
                 }
             } catch (err) {
-                this.client.emit("error", err as Error, this.id);
+                this.client.emit("error", err as Error, this);
             }
         }
 
@@ -545,25 +545,25 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
 
         if (error) {
             if (error instanceof GatewayError && [1001, 1006].includes(error.code)) {
-                this.client.emit("debug", error.message, this.id);
+                this.client.emit("debug", error.message, this);
             } else {
-                this.client.emit("error", error, this.id);
+                this.client.emit("error", error, this);
             }
         }
 
         this.emit("disconnect", error);
 
         if (this.sessionID && this.connectAttempts >= this.client.shards.options.maxReconnectAttempts) {
-            this.client.emit("debug", `Automatically invalidating session due to excessive resume attempts | Attempt ${this.connectAttempts}`, this.id);
+            this.client.emit("debug", `Automatically invalidating session due to excessive resume attempts | Attempt ${this.connectAttempts}`, this);
             this.sessionID = null;
         }
 
         if (reconnect) {
             if (this.sessionID) {
-                this.client.emit("debug", `Immediately reconnecting for potential resume | Attempt ${this.connectAttempts}`, this.id);
+                this.client.emit("debug", `Immediately reconnecting for potential resume | Attempt ${this.connectAttempts}`, this);
                 this.client.shards["_connect"](this);
             } else {
-                this.client.emit("debug", `Queueing reconnect in ${this.reconnectInterval}ms | Attempt ${this.connectAttempts}`, this.id);
+                this.client.emit("debug", `Queueing reconnect in ${this.reconnectInterval}ms | Attempt ${this.connectAttempts}`, this);
                 setTimeout(() => {
                     this.client.shards["_connect"](this);
                 }, this.reconnectInterval);
@@ -615,7 +615,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
                     interval: this._heartbeatInterval,
                     status: this.status,
                     timestamp: Date.now(),
-                }));
+                }), this);
                 this.disconnect(undefined, new Error("Server didn't acknowledge previous heartbeat, possible lost connection.")); return;
             }
             this.lastHeartbeatAck = false;
@@ -784,7 +784,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
                     if (typeof data === "object" && data && "token" in data) {
                         (data as { token: string }).token = "[REMOVED]";
                     }
-                    this.client.emit("debug", JSON.stringify({ op, d: data }), this.id);
+                    this.client.emit("debug", JSON.stringify({ op, d: data }), this);
                 }
             };
             if (op === GatewayOPCodes.PRESENCE_UPDATE) {

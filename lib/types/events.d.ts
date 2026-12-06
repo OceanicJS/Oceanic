@@ -49,14 +49,12 @@ export interface ClientEvents {
     channelUpdate: [channel: Types.Channels.AnyGuildChannel, oldChannel: JSONChannelTypeMap[Types.Channels.GuildChannels] | null];
     /**
      * @event Emitted when a shard connects.
-     * @deprecated The `id` parameter will be changed from {@link number} to {@link Shard} in 1.16.0.
      * */
-    connect: [id: number];
+    connect: [shard: Shard];
     /**
      * @event Emitted with various information for debugging.
-     * @deprecated The `shard` parameter will be changed from {@link number} to {@link Shard} in 1.16.0.
      */
-    debug: [info: string, shard?: number];
+    debug: [info: string, shard?: Shard];
     /** @event Emitted when all shards disconnect. */
     disconnect: [];
     /** @event Emitted when an entitlement is created. */
@@ -67,9 +65,8 @@ export interface ClientEvents {
     entitlementUpdate: [entitlement: Entitlement | TestEntitlement, oldEntitlement: Types.JSON.JSONEntitlement | Types.JSON.JSONTestEntitlement | null];
     /**
      * @event Emitted when an error happens. If an error is emitted and no handlers are present, the error will be thrown.
-     * @deprecated The `shard` parameter will be changed from {@link number} to {@link Shard} in 1.16.0.
      * */
-    error: [info: Error | string, shard?: number];
+    error: [info: Error | string, shard?: Shard];
     /** @event Emitted when an audit log entry is created. Requires both the `GUILD_MODERATION` intent, as well as the `VIEW_AUDIT_LOG` permission. */
     guildAuditLogEntryCreate: [guild: Guild | Types.Shared.Uncached, auditLogEntry: AuditLogEntry];
     /** @event Emitted when a guild becomes available. Requires the `GUILDS` intent. */
@@ -126,9 +123,8 @@ export interface ClientEvents {
     guildUpdate: [guild: Guild, oldGuild: Types.JSON.JSONGuild | null];
     /**
      * @event Emitted when a shard receives the HELLO packet.
-     * @deprecated The `shard` parameter will be changed from {@link number} to {@link Shard} in 1.16.0.
      * */
-    hello: [interval: number, shard: number];
+    hello: [interval: number, shard: Shard];
     /** @event Emitted when an integration is created. Requires the `GUILD_INTEGRATIONS` intent. */
     integrationCreate: [guild: Guild | Types.Shared.Uncached, integration: Integration];
     /** @event Emitted when an integration is deleted. Requires the `GUILD_INTEGRATIONS` intent. */
@@ -163,9 +159,8 @@ export interface ClientEvents {
     messageUpdate: [message: Message, oldMessage: Types.JSON.JSONMessage | null];
     /**
      * @event Emitted when a raw dispatch packet is received.
-     * @deprecated The `shard` parameter will be changed from {@link number} to {@link Shard} in 1.16.0.
      */
-    packet: [data: Types.GatewayRaw.AnyDispatchPacket, shard: number];
+    packet: [data: Types.GatewayRaw.AnyDispatchPacket, shard: Shard];
     /** @event Emitted when a guild member's presence, or user is updated. Requires the `GUILD_PRESENCES` intent. */
     presenceUpdate: [guild: Guild | Types.Shared.Uncached, member: Member | Types.Shared.Uncached, presence: Types.Guilds.Presence, oldPresence: Types.Guilds.Presence | null];
     /** @event Emitted when a shard is ratelimited. */
@@ -176,24 +171,20 @@ export interface ClientEvents {
     request: [rawRequest: Types.RequestHandler.RawRequest];
     /**
      * @event Emitted when this shard disconnects.
-     * @deprecated The `id` parameter will be changed from {@link number} to {@link Shard} in 1.16.0.
      * */
-    shardDisconnect: [err: Error | undefined, id: number];
+    shardDisconnect: [err: Error | undefined, shard: Shard];
     /**
      * @event Emitted when this shard has processed the READY packet from Discord.
-     * @deprecated The `id` parameter will be changed from {@link number} to {@link Shard} in 1.16.0.
      */
-    shardPreReady: [id: number];
+    shardPreReady: [shard: Shard];
     /**
      * @event Emitted when a shard is fully ready.
-     * @deprecated The `id` parameter will be changed from {@link number} to {@link Shard} in 1.16.0.
      */
-    shardReady: [id: number];
+    shardReady: [shard: Shard];
     /**
      * @event Emitted when a shard resumes a connection.
-     * @deprecated The `id` parameter will be changed from {@link number} to {@link Shard} in 1.16.0.
      */
-    shardResume: [id: number];
+    shardResume: [shard: Shard];
     /** @event Emitted when a shard receives the SOUNDBOARD_SOUNDS packet. */
     soundboardSounds: [guild: Guild | Types.Shared.Uncached, soundboardSounds: Array<Soundboard>, shard: Shard];
     /** @event Emitted when a stage instance is created. */
@@ -244,9 +235,8 @@ export interface ClientEvents {
     voiceStateUpdate: [member: Member, oldState: Types.JSON.JSONVoiceState | null];
     /**
      * @event Emitted with various warning information.
-     * @deprecated The `shard` parameter will be changed from {@link number} to {@link Shard} in 1.16.0.
      */
-    warn: [info: string, shard?: number];
+    warn: [info: string, shard?: Shard];
     /** @event Emitted when a guild's webhooks are updated. Requires the `GUILD_WEBHOOKS` intent. */
     webhooksUpdate: [guild: Guild | Types.Shared.Uncached, channel: Types.Channels.AnyGuildChannelWithoutThreads | Types.Shared.Uncached];
 }

@@ -1116,15 +1116,6 @@ export default class Guild extends Base {
     }
 
     /**
-     * Request members from this guild.
-     * @param options The options for fetching the members.
-     * @deprecated Use {@link requestMembers}. This will be removed in `1.16.0`.
-     */
-    async fetchMembers(options?: Types.Gateway.RequestGuildMembersOptions): Promise<Array<Member>> {
-        return this.requestMembers(options);
-    }
-
-    /**
      * Get the active threads in this guild.
      */
     async getActiveThreads(): Promise<Types.Guilds.GetActiveThreadsResponse> {

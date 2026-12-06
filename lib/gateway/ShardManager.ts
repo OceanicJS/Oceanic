@@ -320,12 +320,12 @@ export default class ShardManager extends Collection<number, Shard> {
     spawn(id: number): void {
         let shard = this.get(id);
         if (!shard) {
-            shard = new Shard(id, this);
-            this.set(id, shard);
-            shard
+            const newShard = shard = new Shard(id, this);
+            this.set(id, newShard);
+            newShard
                 .on("ready", () => {
                     this.client.time.set("ready", Date.now());
-                    this.client.emit("shardReady", id);
+                    this.client.emit("shardReady", newShard);
                     if (this.client.ready) {
                         return;
                     }
@@ -340,7 +340,7 @@ export default class ShardManager extends Collection<number, Shard> {
                 })
                 .on("resume", () => {
                     this.client.time.set("resume", Date.now());
-                    this.client.emit("shardResume", id);
+                    this.client.emit("shardResume", newShard);
                     if (this.client.ready) {
                         return;
                     }
@@ -355,7 +355,7 @@ export default class ShardManager extends Collection<number, Shard> {
                 })
                 .on("disconnect", (error) => {
                     this.client.time.set("disconnect", Date.now());
-                    this.client.emit("shardDisconnect", error, id);
+                    this.client.emit("shardDisconnect", error, newShard);
                     for (const other of this.values()) {
                         if (other.ready) {
                             return;
@@ -367,7 +367,7 @@ export default class ShardManager extends Collection<number, Shard> {
                 })
                 .on("preReady", () => {
                     this.client.time.set("preReady", Date.now());
-                    this.client.emit("shardPreReady", id);
+                    this.client.emit("shardPreReady", newShard);
                 });
         }
 
