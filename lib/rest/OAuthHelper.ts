@@ -28,33 +28,34 @@ export default class OAuthHelper {
      * @see [Authorization Code Grant](https://discord.com/developers/docs/topics/oauth2#authorization-code-grant)
      */
     static constructURL(options: Types.OAuth.OAuthURLOptions): string {
-        const params: Array<string> = [
-            `client_id=${options.clientID}`,
-            `response_type=${options.responseType ?? "code"}`,
-            `scope=${options.scopes.join("%20")}`,
-        ];
+        const params = new URLSearchParams({
+            client_id: options.clientID,
+            response_type: options.responseType ?? "code",
+            scope: options.scopes.join(" "),
+        });
         if (options.redirectURI) {
-            params.push(`redirect_uri=${options.redirectURI}`);
+            params.append("redirect_uri", options.redirectURI);
         }
         if (options.disableGuildSelect !== undefined) {
-            params.push(`disable_guild_select=${String(options.disableGuildSelect)}`);
+            params.append("disable_guild_select", String(options.disableGuildSelect));
         }
         if (options.prompt) {
-            params.push(`prompt=${options.prompt}`);
+            params.append("prompt", options.prompt);
         }
         if (options.permissions) {
-            params.push(`permissions=${options.permissions}`);
+            params.append("permissions", options.permissions);
         }
         if (options.guildID) {
-            params.push(`guild_id=${options.guildID}`);
+            params.append("guild_id", options.guildID);
         }
         if (options.state) {
-            params.push(`state=${options.state}`);
+            params.append("state", options.state);
         }
         if (options.integrationType) {
-            params.push(`integration_type=${options.integrationType}`);
+            params.append("integration_type", String(options.integrationType));
         }
-        return `${BASE_URL}${Routes.OAUTH_AUTHORIZE}?${params.join("&")}`;
+        // a literal "+" is encoded as %2B, so any left over are spaces
+        return `${BASE_URL}${Routes.OAUTH_AUTHORIZE}?${params.toString().replaceAll("+", "%20")}`;
     }
 
     async addGuildMember(guildID: string, userID: string, options?: Omit<Types.Guilds.AddMemberOptions, "accessToken">): Promise<Member | undefined> {
