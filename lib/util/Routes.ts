@@ -2,17 +2,25 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type, @typescript-eslint/explicit-module-boundary-types */
 export const CDN_URL = "https://cdn.discordapp.com";
 
-const SAFE_CHARACTERS = new Set([":", "?", "@"]);
+const SAFE_CHARACTERS = new Set([":", "@"]);
+// fetch resolves these as path segments, including their encoded forms
+const DOT_SEGMENT = /^(?:\.|%2e){1,2}$/i;
+function encodeArg(arg: string): string {
+    if (DOT_SEGMENT.test(arg)) {
+        throw new TypeError(`Invalid route argument: "${arg}"`);
+    }
+
+    // existing percent escapes are kept so pre-encoded emoji aren't encoded twice
+    return arg.replaceAll(/%[\dA-Fa-f]{2}|[^]/gu, part => part.length === 3 || SAFE_CHARACTERS.has(part) ? part : encodeURIComponent(part));
+}
+
 function encode(strings: TemplateStringsArray, ...args: Array<string | number>): string {
     return strings.reduce((acc, str, i) => {
         acc += str;
 
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         if (args[i] !== undefined && args[i] !== null) {
-            acc += Array.from(
-                String(args[i]),
-                char => SAFE_CHARACTERS.has(char) ? char : (decodeURIComponent(char) === char ? encodeURIComponent(char) : char),
-            ).join("");
+            acc += encodeArg(String(args[i]));
         }
 
         return acc;
@@ -191,7 +199,7 @@ export const GATEWAY_BOT = "/gateway/bot";
 export const USER = (userID: string) => encode`/users/${userID}`;
 export const MESSAGE_LINK = (guildID: string, channelID: string, messageID: string) => encode`/channels/${guildID}/${channelID}/${messageID}`;
 export const STICKER_PACKS = "/sticker-packs";
-export const STICKER_PACK = (stickerPackID: string) => `/sticker-packs/${stickerPackID}`;
+export const STICKER_PACK = (stickerPackID: string) => encode`/sticker-packs/${stickerPackID}`;
 export const INVITE = (code: string) => encode`/invites/${code}`;
 export const INVITE_TARGET_USERS = (code: string) => encode`/invites/${code}/target-users`;
 export const INVITE_TARGET_USERS_JOB_STATUS = (code: string) => encode`/invites/${code}/target-users/job-status`;
