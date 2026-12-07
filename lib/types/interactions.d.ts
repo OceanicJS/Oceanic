@@ -286,12 +286,12 @@ type Guildify<T extends Interaction> = Omit<T, "guild" | "guildID" | "guildLocal
     memberPermissions: Permission;
 };
 type Privatify<T extends Interaction> = Omit<T, "guild" | "guildID" | "guildLocale" | "guildPartial" | "member" | "memberPermissions"> & {
-    guild: undefined;
-    guildID: undefined;
+    guild: null;
+    guildID: null;
     guildLocale: undefined;
     guildPartial: undefined;
-    member: undefined;
-    memberPermissions: undefined;
+    member: null;
+    memberPermissions: null;
 };
 
 export interface GuildAutocompleteInteraction extends Guildify<AutocompleteInteraction<Types.Channels.AnyTextableGuildChannel>> {}
