@@ -1728,8 +1728,8 @@ export interface IconEmoji {
 }
 
 export type ParentChannelType<CH extends GuildChannel>
-    = CH extends ThreadChannels ? TextChannel | AnnouncementChannel | ForumChannel | MediaChannel
-        : CH extends Exclude<GuildChannels, ThreadChannels | ForumChannel | MediaChannel> ? CategoryChannel
+    = CH["type"] extends ThreadChannels ? TextChannel | AnnouncementChannel | ForumChannel | MediaChannel
+        : CH["type"] extends Exclude<GuildChannels, ThreadChannels> ? CategoryChannel
             : TextChannel | AnnouncementChannel | ForumChannel | MediaChannel | CategoryChannel;
 
 /* eslint-disable @typescript-eslint/member-ordering */

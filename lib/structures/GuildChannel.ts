@@ -8,6 +8,7 @@ import type AnnouncementChannel from "./AnnouncementChannel";
 import type CategoryChannel from "./CategoryChannel";
 import type ForumChannel from "./ForumChannel";
 import type Guild from "./Guild";
+import type MediaChannel from "./MediaChannel";
 import type Permission from "./Permission";
 import type TextChannel from "./TextChannel";
 import type Client from "../Client";
@@ -17,7 +18,7 @@ import type * as Types from "../types/namespaced";
 /** Represents a guild channel. */
 export default class GuildChannel extends Channel {
     private _cachedGuild?: Guild;
-    private _cachedParent?: TextChannel | AnnouncementChannel | CategoryChannel | ForumChannel | null;
+    private _cachedParent?: TextChannel | AnnouncementChannel | ForumChannel | MediaChannel | CategoryChannel | null;
     /** The id of the guild this channel is in. */
     guildID: string;
     /** The name of this channel. */
@@ -63,13 +64,13 @@ export default class GuildChannel extends Channel {
      * If the channel is a {@link TextChannel}, {@link VoiceChannel}, {@link AnnouncementChannel}, {@link ForumChannel}, or {@link MediaChannel}, this will be a {@link CategoryChannel}.
      * @returns If undefined, no attempt was made to resolve the parent channel. If null, the parent channel was attempted to be resolved but was not found in the client's cache.
      */
-    get parent(): Types.Channels.ParentChannelType<this> | null | undefined {
+    get parent(): TextChannel | AnnouncementChannel | ForumChannel | MediaChannel | CategoryChannel | null | undefined {
         if (this.parentID !== null) {
             if (this._cachedParent !== null) {
-                if (this._cachedParent) return this._cachedParent as Types.Channels.ParentChannelType<this>;
-                this._cachedParent = this.client.getChannel<TextChannel | AnnouncementChannel | CategoryChannel | ForumChannel>(this.parentID);
+                if (this._cachedParent) return this._cachedParent;
+                this._cachedParent = this.client.getChannel<TextChannel | AnnouncementChannel | ForumChannel | MediaChannel | CategoryChannel>(this.parentID);
                 this._cachedParent ??= null;
-                return this._cachedParent as Types.Channels.ParentChannelType<this> | null;
+                return this._cachedParent;
             }
 
             return null;
