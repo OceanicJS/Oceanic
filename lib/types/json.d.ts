@@ -449,10 +449,10 @@ export interface JSONInteraction extends JSONBase {
     version: 1;
 }
 export interface JSONInteractionResolvedChannel extends JSONChannel {
-    appPermissions: JSONPermissions;
+    appPermissions: JSONPermission;
     name: string | null;
     parentID: string | null;
-    permissions: JSONPermissions;
+    permissions: JSONPermission;
     threadMetadata: Types.Channels.ThreadMetadata | Types.Channels.PrivateThreadMetadata | null;
     type: Types.Channels.ImplementedChannels;
 }
