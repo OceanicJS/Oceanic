@@ -273,8 +273,8 @@ export interface AutocompleteChoice {
     name: string;
     /** A dictionary of [locales](https://discord.com/developers/docs/reference#locales) to localized names. */
     nameLocalizations?: Types.Applications.LocaleMap;
-    /** The value of the choice. */
-    value: string;
+    /** The value of the choice. This must match the type of the option, a number for integer and number options. */
+    value: string | number;
 }
 
 type Guildify<T extends Interaction> = Omit<T, "guild" | "guildID" | "guildLocale" | "guildPartial" | "member" | "memberPermissions"> & {
