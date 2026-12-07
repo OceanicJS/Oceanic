@@ -1094,7 +1094,7 @@ export interface PurgeOptions<T extends AnyTextableGuildChannel | Types.Shared.U
     filter?(message: Message<T>): boolean | "break" | PromiseLike<boolean | "break">;
 }
 
-export type ThreadParentChannel = TextChannel | AnnouncementChannel | ForumChannel;
+export type ThreadParentChannel = TextChannel | AnnouncementChannel | ForumChannel | MediaChannel;
 
 export interface RawRoleSubscriptionData {
     is_renewal: boolean;

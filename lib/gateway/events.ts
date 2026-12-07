@@ -817,7 +817,7 @@ export async function STAGE_INSTANCE_UPDATE(data: DispatchEventMap["STAGE_INSTAN
 export async function THREAD_CREATE(data: DispatchEventMap["THREAD_CREATE"], shard: Shard): Promise<void> {
     const thread = shard.client.util.updateThread(data);
     const channel = shard.client.getChannel<Types.Channels.ThreadParentChannel>(data.parent_id);
-    if (channel?.type === ChannelTypes.GUILD_FORUM) {
+    if (channel?.type === ChannelTypes.GUILD_FORUM || channel?.type === ChannelTypes.GUILD_MEDIA) {
         channel.lastThreadID = thread.id;
     }
     shard.client.emit("threadCreate", thread);
@@ -833,7 +833,7 @@ export async function THREAD_DELETE(data: DispatchEventMap["THREAD_DELETE"], sha
         parentID: data.parent_id,
         type: data.type,
     };
-    if (channel?.type === ChannelTypes.GUILD_FORUM && channel.lastThreadID === data.id) {
+    if ((channel?.type === ChannelTypes.GUILD_FORUM || channel?.type === ChannelTypes.GUILD_MEDIA) && channel.lastThreadID === data.id) {
         channel.lastThreadID = null;
     }
     shard.client.guilds.get(data.guild_id)?.threads.delete(data.id);
