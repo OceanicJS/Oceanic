@@ -22,8 +22,8 @@ import TestEntitlement from "../structures/TestEntitlement";
 import { FrozenModificationError } from "./Errors";
 import { fromRaw as applicationCommandOptionFromRaw, toRaw as applicationCommandOptionToRaw } from "./parsing/application-command-options";
 import { fromRaw as embedFromRaw, toRaw as embedToRaw } from "./parsing/embeds";
-import { fromRaw as messageComponentsFromRaw, toRaw as messageComponentsToRaw } from "./parsing/message-components";
-import { fromRaw as modalSubmitComponentsFromRaw, toRaw as modalSubmitComponentsToRaw } from "./parsing/modal-components";
+import { arrayFromRaw as messageComponentsArrayFromRaw, fromRaw as messageComponentsFromRaw, toRaw as messageComponentsToRaw } from "./parsing/message-components";
+import { arrayFromRaw as modalSubmitComponentsArrayFromRaw, toRaw as modalSubmitComponentsToRaw } from "./parsing/modal-components";
 import { CDN_URL } from "./Routes";
 
 import type Client from "../Client";
@@ -41,22 +41,19 @@ export default class Util {
     static rawEmbeds(embeds: Types.Channels.RawEmbed): Types.Channels.Embed;
     static rawEmbeds(embeds: Array<Types.Channels.RawEmbed>): Array<Types.Channels.Embed>;
     static rawEmbeds(embeds: Types.Channels.RawEmbed | Array<Types.Channels.RawEmbed>): Types.Channels.Embed | Array<Types.Channels.Embed> {
-        const data = Util.prototype.embedsToParsed(Array.isArray(embeds) ? embeds : [embeds]);
-        return Array.isArray(embeds) ? data : data[0];
+        return Array.isArray(embeds) ? embeds.map(embed => embedFromRaw(embed)) : embedFromRaw(embeds);
     }
 
-    static rawMessageComponents(components: Types.Channels.RawMessageComponent): Types.Channels.MessageComponent;
+    static rawMessageComponents(components: Types.Channels.RawMessageComponent): Types.Channels.MessageComponent | null;
     static rawMessageComponents(components: Array<Types.Channels.RawMessageComponent>): Array<Types.Channels.MessageComponent>;
-    static rawMessageComponents(components: Types.Channels.RawMessageComponent | Array<Types.Channels.RawMessageComponent>): Types.Channels.MessageComponent | Array<Types.Channels.MessageComponent> {
-        const data = Util.prototype.componentsToParsed(Array.isArray(components) ? components : [components]);
-        return Array.isArray(components) ? data : data[0];
+    static rawMessageComponents(components: Types.Channels.RawMessageComponent | Array<Types.Channels.RawMessageComponent>): Types.Channels.MessageComponent | Array<Types.Channels.MessageComponent> | null {
+        return Array.isArray(components) ? messageComponentsArrayFromRaw(components) : messageComponentsFromRaw(components);
     }
 
-    static rawModalComponents(components: Types.Channels.RawModalComponent): Types.Channels.ModalComponent;
+    static rawModalComponents(components: Types.Channels.RawModalComponent): Types.Channels.ModalComponent | null;
     static rawModalComponents(components: Array<Types.Channels.RawModalComponent>): Array<Types.Channels.ModalComponent>;
-    static rawModalComponents(components: Types.Channels.RawModalComponent | Array<Types.Channels.RawModalComponent>): Types.Channels.ModalComponent | Array<Types.Channels.ModalComponent> {
-        const data = Util.prototype.componentsToParsed(Array.isArray(components) ? components : [components]);
-        return Array.isArray(components) ? data : data[0];
+    static rawModalComponents(components: Types.Channels.RawModalComponent | Array<Types.Channels.RawModalComponent>): Types.Channels.ModalComponent | Array<Types.Channels.ModalComponent> | null {
+        return Array.isArray(components) ? messageComponentsArrayFromRaw(components) : messageComponentsFromRaw(components);
     }
 
     /** @hidden intentionally not documented - this is an internal function */
@@ -142,16 +139,21 @@ export default class Util {
         return values;
     }
 
+    /** @hidden intentionally not documented - this is an internal function */
+    _warn(message: string): void {
+        this._client.emit("warn", message);
+    }
+
     componentsToParsed<T extends Types.Channels.AnyRawBaseComponent>(components: Array<T>): Array<Types.Channels.ToComponentFromRaw<T>> {
-        return components.map(component => this.componentToParsed(component));
+        return messageComponentsArrayFromRaw(components, this._warn.bind(this));
     }
 
     componentsToRaw<T extends Types.Channels.MessageComponent | Types.Channels.ModalComponent>(components: Array<T>): Array<T extends Types.Channels.MessageComponent ? Types.Channels.RawMessageComponent : T extends Types.Channels.ModalComponent ? Types.Channels.RawModalComponent : never> {
         return components.map(component => this.componentToRaw(component)) as never;
     }
 
-    componentToParsed<T extends Types.Channels.RawComponent>(component: T): Types.Channels.ToComponentFromRaw<T> {
-        return messageComponentsFromRaw<T>(component);
+    componentToParsed<T extends Types.Channels.RawComponent>(component: T): Types.Channels.ToComponentFromRaw<T> | null {
+        return messageComponentsFromRaw<T>(component, this._warn.bind(this));
     }
 
     componentToRaw<T extends Types.Channels.Component>(component: T): Types.Channels.ToRawFromComponent<T> {
@@ -277,7 +279,7 @@ export default class Util {
     }
 
     embedsToParsed(embeds: Array<Types.Channels.RawEmbed>): Array<Types.Channels.Embed> {
-        return embeds.map(embed => embedFromRaw(embed));
+        return embeds.map(embed => embedFromRaw(embed, this._warn.bind(this)));
     }
 
     embedsToRaw(embeds: Array<Types.Channels.EmbedOptions>): Array<Types.Channels.RawEmbedOptions> {
@@ -334,7 +336,7 @@ export default class Util {
     }
 
     modalSubmitComponentsToParsed<T extends Types.Interactions.RawModalSubmitComponentsActionRow | Types.Interactions.RawModalSubmitComponentsLabel | Types.Interactions.RawModalSubmitComponents>(components: Array<T>): Array<Types.Interactions.ToModalSubmitComponentFromRaw<T>> {
-        return components.map(component => modalSubmitComponentsFromRaw(component));
+        return modalSubmitComponentsArrayFromRaw(components, this._warn.bind(this));
     }
 
     modalSubmitComponentsToRaw<T extends Types.Interactions.ModalSubmitComponentsActionRow | Types.Interactions.ModalSubmitComponentsLabel | Types.Interactions.ModalSubmitComponents>(components: Array<T>): Array<Types.Interactions.ToRawFromModalSubmitComponent<T>> {

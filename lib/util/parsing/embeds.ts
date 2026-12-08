@@ -1,8 +1,8 @@
-import { fromRaw as componentFromRaw } from "./message-components";
+import { arrayFromRaw as componentsFromRaw, type WarnFunction } from "./message-components";
 
 import type * as Types from "../../types/namespaced";
 
-export function fromRaw(embed: Types.Channels.RawEmbed): Types.Channels.Embed {
+export function fromRaw(embed: Types.Channels.RawEmbed, warn?: WarnFunction): Types.Channels.Embed {
     return {
         audio: embed.audio === undefined ? undefined : {
             contentType: embed.audio.content_type,
@@ -17,7 +17,7 @@ export function fromRaw(embed: Types.Channels.RawEmbed): Types.Channels.Embed {
             url: embed.author.url,
         },
         color: embed.color,
-        components: embed.components?.map(component => componentFromRaw(component)),
+        components: embed.components === undefined ? undefined : componentsFromRaw(embed.components, warn),
         description: embed.description,
         fields: embed.fields?.map(field => ({
             inline: field.inline,

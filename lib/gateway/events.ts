@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 
-import { ChannelTypes } from "../Constants";
+import { ChannelTypes, ComponentTypes, InteractionTypes } from "../Constants";
 import AuditLogEntry from "../structures/AuditLogEntry";
 import AutoModerationRule from "../structures/AutoModerationRule";
 import Channel from "../structures/Channel";
@@ -449,7 +449,29 @@ export async function INTEGRATION_UPDATE(data: DispatchEventMap["INTEGRATION_UPD
     shard.client.emit("integrationUpdate", guild ?? { id: data.guild_id }, integration, oldIntegration);
 }
 
+const KNOWN_INTERACTION_TYPES = new Set<number>(Object.values(InteractionTypes).filter((t): t is InteractionTypes => typeof t === "number"));
+const KNOWN_INTERACTION_COMPONENT_TYPES = new Set<number>([
+    ComponentTypes.BUTTON,
+    ComponentTypes.STRING_SELECT,
+    ComponentTypes.USER_SELECT,
+    ComponentTypes.ROLE_SELECT,
+    ComponentTypes.MENTIONABLE_SELECT,
+    ComponentTypes.CHANNEL_SELECT,
+]);
 export async function INTERACTION_CREATE(data: DispatchEventMap["INTERACTION_CREATE"], shard: Shard): Promise<void> {
+    if (!KNOWN_INTERACTION_TYPES.has(data.type)) {
+        shard.client.emit("warn", `Unknown interaction type ${data.type as number}, ignoring it.`, shard);
+        return;
+    }
+
+    if (data.type === InteractionTypes.MESSAGE_COMPONENT) {
+        const componentType = (data as Types.Interactions.RawMessageComponentInteraction).data.component_type;
+        if (!KNOWN_INTERACTION_COMPONENT_TYPES.has(componentType)) {
+            shard.client.emit("warn", `Unknown component interaction type ${componentType as number}, ignoring it.`, shard);
+            return;
+        }
+    }
+
     shard.client.emit("interactionCreate", Interaction.from(data, shard.client));
 }
 

@@ -32,9 +32,11 @@ function unfurledMediaItemToRaw(media: Types.Channels.UnfurledMediaItem): Types.
     };
 }
 
-const FROM_RAW: { [K in ComponentTypes]: (input: Types.Channels.RawMessageComponentTypeMap[K]) => Types.Channels.MessageComponentTypeMap[K] } = {
-    [ComponentTypes.ACTION_ROW]: component => ({
-        components: component.components.map(c => fromRaw(c) as never),
+export type WarnFunction = (message: string) => void;
+
+const FROM_RAW: { [K in ComponentTypes]: (input: Types.Channels.RawMessageComponentTypeMap[K], warn?: WarnFunction) => Types.Channels.MessageComponentTypeMap[K] | null } = {
+    [ComponentTypes.ACTION_ROW]: (component, warn) => ({
+        components: arrayFromRaw(component.components, warn),
         id: component.id,
         type: component.type,
     }),
@@ -165,26 +167,34 @@ const FROM_RAW: { [K in ComponentTypes]: (input: Types.Channels.RawMessageCompon
         type: component.type,
     }),
     [ComponentTypes.CONTENT_INVENTORY_ENTRY]: component => component,
-    [ComponentTypes.CONTAINER]: component => ({
+    [ComponentTypes.CONTAINER]: (component, warn) => ({
         accentColor: component.accent_color,
-        components: component.components.map(c => fromRaw(c)),
+        components: arrayFromRaw(component.components, warn),
         spoiler: component.spoiler,
         id: component.id,
         type: component.type,
     }),
-    [ComponentTypes.SECTION]: component => ({
-        id: component.id,
-        type: component.type,
-        accessory: fromRaw(component.accessory),
-        components: component.components.map(c => fromRaw(c)),
-    }),
-    [ComponentTypes.LABEL]: component => ({
-        id: component.id,
-        type: component.type,
-        label: component.label,
-        description: component.description,
-        component: fromRaw(component.component),
-    }),
+    [ComponentTypes.SECTION]: (component, warn) => {
+        const accessory = fromRaw(component.accessory, warn);
+        if (accessory === null) return null;
+        return {
+            id: component.id,
+            type: component.type,
+            accessory,
+            components: arrayFromRaw(component.components, warn),
+        };
+    },
+    [ComponentTypes.LABEL]: (component, warn) => {
+        const child = fromRaw(component.component, warn);
+        if (child === null) return null;
+        return {
+            id: component.id,
+            type: component.type,
+            label: component.label,
+            description: component.description,
+            component: child,
+        };
+    },
     [ComponentTypes.FILE_UPLOAD]: component => ({
         customID: component.custom_id,
         fileTypes: component.file_types,
@@ -228,8 +238,17 @@ const FROM_RAW: { [K in ComponentTypes]: (input: Types.Channels.RawMessageCompon
     }),
 };
 
-export function fromRaw<T extends Types.Channels.RawComponent>(component: T): Types.Channels.ToComponentFromRaw<T> {
-    return FROM_RAW[component.type](component as never) as never;
+export function fromRaw<T extends Types.Channels.RawComponent>(component: T, warn?: WarnFunction): Types.Channels.ToComponentFromRaw<T> | null {
+    const func = FROM_RAW[component.type] as never as ((input: T, warn?: WarnFunction) => Types.Channels.ToComponentFromRaw<T> | null) | undefined;
+    if (func === undefined) {
+        warn?.(`Unknown component type ${component.type as number}, ignoring it.`);
+        return null;
+    }
+    return func(component, warn);
+}
+
+export function arrayFromRaw<T extends Types.Channels.RawComponent>(components: Array<T>, warn?: WarnFunction): Array<Types.Channels.ToComponentFromRaw<T>> {
+    return components.map(c => fromRaw(c, warn)).filter((c): c is Types.Channels.ToComponentFromRaw<T> => c !== null);
 }
 
 const TO_RAW: { [K in ComponentTypes]: (input: Types.Channels.MessageComponentTypeMap[K]) => Types.Channels.RawMessageComponentTypeMap[K] } = {
