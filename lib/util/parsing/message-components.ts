@@ -229,7 +229,8 @@ const FROM_RAW: { [K in ComponentTypes]: (input: Types.Channels.RawMessageCompon
 };
 
 export function fromRaw<T extends Types.Channels.RawComponent>(component: T): Types.Channels.ToComponentFromRaw<T> {
-    return FROM_RAW[component.type](component as never) as never;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    return FROM_RAW[component.type]?.(component as never) as never ?? component;
 }
 
 const TO_RAW: { [K in ComponentTypes]: (input: Types.Channels.MessageComponentTypeMap[K]) => Types.Channels.RawMessageComponentTypeMap[K] } = {
@@ -429,5 +430,6 @@ const TO_RAW: { [K in ComponentTypes]: (input: Types.Channels.MessageComponentTy
 };
 
 export function toRaw<T extends Types.Channels.Component>(component: T): Types.Channels.ToRawFromComponent<T> {
-    return TO_RAW[component.type](component as never) as never;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    return TO_RAW[component.type]?.(component as never) as never ?? component;
 }
