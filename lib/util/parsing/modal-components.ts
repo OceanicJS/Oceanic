@@ -77,7 +77,8 @@ const FROM_RAW: { [K in ComponentTypes.ACTION_ROW | ComponentTypes.LABEL | Compo
 };
 
 export function fromRaw<T extends Types.Interactions.RawModalSubmitComponentsActionRow | Types.Interactions.RawModalSubmitComponentsLabel | Types.Interactions.RawModalSubmitComponents>(component: T): Types.Interactions.ToModalSubmitComponentFromRaw<T> {
-    return FROM_RAW[component.type](component as never) as never;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    return FROM_RAW[component.type]?.(component as never) as never ?? component;
 }
 
 const TO_RAW: { [K in ComponentTypes.ACTION_ROW | ComponentTypes.LABEL | ModalComponentTypes]: (input: Types.Interactions.ModalSubmitComponentTypeMap[K]) => Types.Interactions.RawModalSubmitComponentTypeMap[K] } = {
@@ -154,5 +155,6 @@ const TO_RAW: { [K in ComponentTypes.ACTION_ROW | ComponentTypes.LABEL | ModalCo
 };
 
 export function toRaw<T extends Types.Interactions.ModalSubmitComponentsActionRow | Types.Interactions.ModalSubmitComponentsLabel | Types.Interactions.ModalSubmitComponents>(component: T): Types.Interactions.ToRawFromModalSubmitComponent<T> {
-    return TO_RAW[component.type](component as never) as never;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    return TO_RAW[component.type]?.(component as never) as never ?? component;
 }
