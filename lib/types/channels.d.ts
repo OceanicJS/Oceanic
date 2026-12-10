@@ -38,6 +38,15 @@ import type {
     DMInviteChannelTypes,
     MessageReferenceType,
     FilterFileTypes,
+    CheckpointVersions,
+    CheckpointCardColorPalettes,
+    CheckpointCharacterAuras,
+    CheckpointCharacterBases,
+    CheckpointCharacterFaces,
+    CheckpointCharacterHats,
+    CheckpointCharacterOutfits,
+    CheckpointCharacterShoes,
+    CheckpointCharacterWearables,
 } from "../Constants";
 import type AnnouncementChannel from "../structures/AnnouncementChannel";
 import type AnnouncementThreadChannel from "../structures/AnnouncementThreadChannel";
@@ -1264,7 +1273,7 @@ export type AnyRawMessageComponent = RawMessageComponent | RawMessageActionRowCo
 export type AnyRawModalComponent = RawModalComponent | RawModalActionRowComponent | RawModalLabelComponent;
 export type AnyRawBaseComponent = RawMessageComponent | RawModalComponent;
 export type RawMessageActionRowComponent = RawButtonComponent | RawSelectMenuComponent;
-export type RawMessageComponent = RawMessageActionRow | RawSectionComponent | RawTextDisplayComponent | RawMediaGalleryComponent | RawSeparatorComponent | RawFileComponent | RawContainerComponent;
+export type RawMessageComponent = RawMessageActionRow | RawSectionComponent | RawTextDisplayComponent | RawMediaGalleryComponent | RawSeparatorComponent | RawFileComponent | RawContainerComponent | RawCheckpointCardComponent;
 /** @deprecated */
 export type RawModalActionRowComponent = RawTextInput;
 export type RawModalLabelComponent = RawCheckboxComponent | RawCheckboxGroupComponent | RawRadioGroupComponent | RawSelectMenuComponent | RawTextInput | RawModalFileUploadComponent;
@@ -1295,7 +1304,8 @@ export type ToComponentFromRaw<T extends RawComponent>
                                                                                 : T extends RawRadioGroupComponent ? RadioGroupComponent
                                                                                     : T extends RawCheckboxComponent ? CheckboxComponent
                                                                                         : T extends RawCheckboxGroupComponent ? CheckboxGroupComponent
-                                                                                            : never;
+                                                                                            : T extends RawCheckpointCardComponent ? CheckpointCardComponent
+                                                                                                : never;
 export type ToRawFromComponent<T extends Component>
     = T extends MessageActionRow ? RawMessageActionRow
         : T extends ModalActionRow ? RawModalActionRow
@@ -1319,7 +1329,8 @@ export type ToRawFromComponent<T extends Component>
                                                                                 : T extends RadioGroupComponent ? RawRadioGroupComponent
                                                                                     : T extends CheckboxComponent ? RawCheckboxComponent
                                                                                         : T extends CheckboxGroupComponent ? RawCheckboxGroupComponent
-                                                                                            : never;
+                                                                                            : T extends CheckpointCardComponent ? RawCheckpointCardComponent
+                                                                                                : never;
 
 export interface RawActionRowBase<T extends RawComponent> extends BaseComponent {
     components: Array<T>;
@@ -1338,7 +1349,7 @@ export type AnyMessageComponent = MessageComponent | MessageActionRowComponent |
 export type AnyModalComponent = ModalComponent | ModalActionRowComponent | ModalLabelComponent;
 export type AnyBaseComponent = MessageComponent | ModalComponent;
 export type MessageActionRowComponent = ButtonComponent | SelectMenuComponent;
-export type MessageComponent = MessageActionRow | SectionComponent | TextDisplayComponent | MediaGalleryComponent | SeparatorComponent | FileComponent | ContainerComponent;
+export type MessageComponent = MessageActionRow | SectionComponent | TextDisplayComponent | MediaGalleryComponent | SeparatorComponent | FileComponent | ContainerComponent | CheckpointCardComponent;
 /** @deprecated */
 export type ModalActionRowComponent = TextInput;
 /** a child of a label component */
@@ -1722,6 +1733,132 @@ export interface RawModalFileUploadComponent extends BaseComponent {
     type: ComponentTypes.FILE_UPLOAD;
 }
 
+/** Only received in messages, applications cannot send this. */
+export interface CheckpointCardComponent extends BaseComponent {
+    checkpointData: CheckpointData;
+    type: ComponentTypes.CHECKPOINT_CARD;
+}
+
+export interface RawCheckpointCardComponent extends BaseComponent {
+    checkpoint_data: RawCheckpointData;
+    type: ComponentTypes.CHECKPOINT_CARD;
+}
+
+export type CheckpointData = Checkpoint2025Data | Checkpoint2026Data;
+export type RawCheckpointData = RawCheckpoint2025Data | RawCheckpoint2026Data;
+
+export interface CheckpointGuild {
+    guildIcon: string | null;
+    guildID: string;
+    guildName: string;
+}
+
+export interface RawCheckpointGuild {
+    guild_icon: string | null;
+    guild_id: string;
+    guild_name: string;
+}
+
+export interface CheckpointEmoji {
+    /** Not present for unicode emojis. */
+    emojiID?: string | null;
+    emojiName?: string | null;
+}
+
+export interface RawCheckpointEmoji {
+    /** Not present for unicode emojis. */
+    emoji_id?: string | null;
+    emoji_name?: string | null;
+}
+
+export interface CheckpointGame {
+    applicationID: string;
+    applicationImageID: string | null;
+    applicationName: string;
+}
+
+export interface RawCheckpointGame {
+    application_id: string;
+    application_image_id: string | null;
+    application_name: string;
+}
+
+export interface Checkpoint2025Data {
+    cardID: string;
+    numEmojisSent: number;
+    numMessagesSent: number;
+    powerLevel: number;
+    powerLevelPercentile: number;
+    topEmoji?: CheckpointEmoji;
+    topGame?: CheckpointGame;
+    topGuild?: CheckpointGuild;
+    totalVoiceMinutes: number;
+    version: CheckpointVersions.V2025;
+}
+
+export interface RawCheckpoint2025Data {
+    card_id: string;
+    num_emojis_sent: number;
+    num_messages_sent: number;
+    power_level: number;
+    power_level_percentile: number;
+    top_emoji?: RawCheckpointEmoji | null;
+    top_game?: RawCheckpointGame | null;
+    top_guild?: RawCheckpointGuild | null;
+    total_voice_minutes: number;
+    version: CheckpointVersions.V2025;
+}
+
+export interface CheckpointCharacter {
+    aura: CheckpointCharacterAuras;
+    base: CheckpointCharacterBases;
+    face: CheckpointCharacterFaces;
+    hat: CheckpointCharacterHats;
+    outfit: CheckpointCharacterOutfits;
+    shoes: CheckpointCharacterShoes;
+    wearable: CheckpointCharacterWearables;
+}
+
+export interface Checkpoint2026Stats {
+    numEmojisSent: number;
+    numMessagesSent: number;
+    powerLevel: number;
+    powerLevelPercentile: number;
+    topEmoji?: CheckpointEmoji;
+    topGame?: CheckpointGame;
+    topGuild?: CheckpointGuild;
+    topGuildNumDaysInteracted: number;
+    totalDaysPlayed: number;
+    totalVoiceMinutes: number;
+}
+
+export interface RawCheckpoint2026Stats {
+    num_emojis_sent: number;
+    num_messages_sent: number;
+    power_level: number;
+    power_level_percentile: number;
+    top_emoji?: RawCheckpointEmoji | null;
+    top_game?: RawCheckpointGame | null;
+    top_guild?: RawCheckpointGuild | null;
+    top_guild_num_days_interacted: number;
+    total_days_played: number;
+    total_voice_minutes: number;
+}
+
+export interface Checkpoint2026Data {
+    cardColorPalette: CheckpointCardColorPalettes;
+    character?: CheckpointCharacter;
+    stats?: Checkpoint2026Stats;
+    version: CheckpointVersions.V2026;
+}
+
+export interface RawCheckpoint2026Data {
+    card_color_palette?: CheckpointCardColorPalettes;
+    character?: CheckpointCharacter | null;
+    stats?: RawCheckpoint2026Stats | null;
+    version: CheckpointVersions.V2026;
+}
+
 export interface IconEmoji {
     id: string | null;
     name: string | null;
@@ -1752,6 +1889,7 @@ export interface MessageComponentTypeMap {
     [ComponentTypes.CONTAINER]: ContainerComponent;
     [ComponentTypes.LABEL]: ModalLabel;
     [ComponentTypes.FILE_UPLOAD]: ModalFileUploadComponent;
+    [ComponentTypes.CHECKPOINT_CARD]: CheckpointCardComponent;
     [ComponentTypes.RADIO_GROUP]: RadioGroupComponent;
     [ComponentTypes.CHECKBOX_GROUP]: CheckboxGroupComponent;
     [ComponentTypes.CHECKBOX]: CheckboxComponent;
@@ -1775,6 +1913,7 @@ export interface RawMessageComponentTypeMap {
     [ComponentTypes.CONTAINER]: RawContainerComponent;
     [ComponentTypes.LABEL]: RawModalLabel;
     [ComponentTypes.FILE_UPLOAD]: RawModalFileUploadComponent;
+    [ComponentTypes.CHECKPOINT_CARD]: RawCheckpointCardComponent;
     [ComponentTypes.RADIO_GROUP]: RawRadioGroupComponent;
     [ComponentTypes.CHECKBOX_GROUP]: RawCheckboxGroupComponent;
     [ComponentTypes.CHECKBOX]: RawCheckboxComponent;
