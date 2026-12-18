@@ -457,6 +457,7 @@ const KNOWN_INTERACTION_COMPONENT_TYPES = new Set<number>([
     ComponentTypes.ROLE_SELECT,
     ComponentTypes.MENTIONABLE_SELECT,
     ComponentTypes.CHANNEL_SELECT,
+    ComponentTypes.MENU_ACTION_ITEM,
 ]);
 export async function INTERACTION_CREATE(data: DispatchEventMap["INTERACTION_CREATE"], shard: Shard): Promise<void> {
     if (!KNOWN_INTERACTION_TYPES.has(data.type)) {

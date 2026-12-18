@@ -254,7 +254,7 @@ export interface JSONComponentInteraction extends JSONInteraction {
     authorizingIntegrationOwners: Types.Interactions.AuthorizingIntegrationOwners;
     channelID: string;
     context?: InteractionContextTypes;
-    data: Types.Interactions.MessageComponentButtonInteractionData | Types.Interactions.MessageComponentSelectMenuInteractionData;
+    data: Types.Interactions.MessageComponentInteractionData;
     guildID?: string;
     guildLocale?: string;
     locale: string;

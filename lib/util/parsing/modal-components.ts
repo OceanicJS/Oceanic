@@ -79,6 +79,12 @@ const FROM_RAW: { [K in ComponentTypes.ACTION_ROW | ComponentTypes.LABEL | Compo
         type: component.type,
         values: component.values,
     }),
+    [ComponentTypes.COLOR_PICKER]: component => ({
+        customID: component.custom_id,
+        id: component.id,
+        type: component.type,
+        value: component.value,
+    }),
 };
 
 export function fromRaw<T extends Types.Interactions.RawModalSubmitComponentsActionRow | Types.Interactions.RawModalSubmitComponentsLabel | Types.Interactions.RawModalSubmitComponents>(component: T, warn?: WarnFunction): Types.Interactions.ToModalSubmitComponentFromRaw<T> | null {
@@ -162,6 +168,12 @@ const TO_RAW: { [K in ComponentTypes.ACTION_ROW | ComponentTypes.LABEL | ModalCo
     [ComponentTypes.CHECKBOX_GROUP]: component => ({
         custom_id: component.customID,
         values: component.values,
+        id: component.id,
+        type: component.type,
+    }),
+    [ComponentTypes.COLOR_PICKER]: component => ({
+        custom_id: component.customID,
+        value: component.value,
         id: component.id,
         type: component.type,
     }),

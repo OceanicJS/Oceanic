@@ -97,6 +97,30 @@ export default class ModalSubmitInteractionComponentsWrapper {
         return this.getCheckboxComponent(name, required as false)?.value;
     }
 
+    /**
+     * Get a color picker option.
+     * @param name The name of the option.
+     * @param required If true, an error will be thrown if the option is not present.
+     */
+    getColorPickerComponent(name: string, required?: false): Types.Interactions.ModalSubmitColorPickerComponent | undefined;
+    getColorPickerComponent(name: string, required: true): Types.Interactions.ModalSubmitColorPickerComponent;
+    getColorPickerComponent(name: string, required?: boolean): Types.Interactions.ModalSubmitColorPickerComponent | undefined {
+        return this._getComponent(name, required, ComponentTypes.COLOR_PICKER);
+    }
+
+    /**
+     * Get the value of a color picker option, as an RGB integer.
+     * @param name The name of the option.
+     * @param required If true, an error will be thrown if the option is not present.
+     *
+     * Note: If the picker is not required and no color is selected, `null` will be returned.
+     */
+    getColorPickerValue(name: string, required?: false): number | null | undefined;
+    getColorPickerValue(name: string, required: true): number | null;
+    getColorPickerValue(name: string, required?: boolean): number | null | undefined {
+        return this.getColorPickerComponent(name, required as false)?.value;
+    }
+
     /** Get the components in this interaction. */
     getComponents(): Array<Types.Interactions.ModalSubmitComponents> {
         return this.raw

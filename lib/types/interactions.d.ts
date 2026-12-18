@@ -158,9 +158,18 @@ export interface RawMessageComponentInteractionData {
     values?: Array<string>;
 }
 
-export type MessageComponentInteractionData = MessageComponentButtonInteractionData | MessageComponentSelectMenuInteractionData;
+export type MessageComponentInteractionData = MessageComponentButtonInteractionData | MessageComponentSelectMenuInteractionData | MessageComponentMenuActionItemInteractionData;
+export type MessageComponentInteractionDataForType<V extends MessageComponentTypes>
+    = V extends ComponentTypes.BUTTON ? MessageComponentButtonInteractionData
+        : V extends ComponentTypes.MENU_ACTION_ITEM ? MessageComponentMenuActionItemInteractionData
+            : MessageComponentSelectMenuInteractionData;
 export interface MessageComponentButtonInteractionData {
     componentType: ComponentTypes.BUTTON;
+    customID: string;
+}
+
+export interface MessageComponentMenuActionItemInteractionData {
+    componentType: ComponentTypes.MENU_ACTION_ITEM;
     customID: string;
 }
 
@@ -304,14 +313,17 @@ export type AnyCommandInteraction = GuildCommandInteraction | PrivateCommandInte
 
 export interface GuildComponentButtonInteraction extends Guildify<ComponentInteraction<ComponentTypes.BUTTON, Types.Channels.AnyTextableGuildChannel>> {}
 export interface GuildComponentSelectMenuInteraction extends Guildify<ComponentInteraction<SelectMenuTypes, Types.Channels.AnyTextableGuildChannel>> {}
-export type GuildComponentInteraction = GuildComponentButtonInteraction | GuildComponentSelectMenuInteraction;
+export interface GuildComponentMenuActionItemInteraction extends Guildify<ComponentInteraction<ComponentTypes.MENU_ACTION_ITEM, Types.Channels.AnyTextableGuildChannel>> {}
+export type GuildComponentInteraction = GuildComponentButtonInteraction | GuildComponentSelectMenuInteraction | GuildComponentMenuActionItemInteraction;
 
 export interface PrivateComponentButtonInteraction extends Privatify<ComponentInteraction<ComponentTypes.BUTTON, Types.Channels.AnyPrivateChannel | Types.Shared.Uncached>> {}
 export interface PrivateComponentSelectMenuInteraction extends Privatify<ComponentInteraction<SelectMenuTypes, Types.Channels.AnyPrivateChannel | Types.Shared.Uncached>> {}
-export type PrivateComponentInteraction = PrivateComponentButtonInteraction | PrivateComponentSelectMenuInteraction;
+export interface PrivateComponentMenuActionItemInteraction extends Privatify<ComponentInteraction<ComponentTypes.MENU_ACTION_ITEM, Types.Channels.AnyPrivateChannel | Types.Shared.Uncached>> {}
+export type PrivateComponentInteraction = PrivateComponentButtonInteraction | PrivateComponentSelectMenuInteraction | PrivateComponentMenuActionItemInteraction;
 export type AnyComponentButtonInteraction = GuildComponentButtonInteraction | PrivateComponentButtonInteraction;
 export type AnyComponentSelectMenuInteraction = GuildComponentSelectMenuInteraction | PrivateComponentSelectMenuInteraction;
-export type AnyComponentInteraction = AnyComponentButtonInteraction | AnyComponentSelectMenuInteraction;
+export type AnyComponentMenuActionItemInteraction = GuildComponentMenuActionItemInteraction | PrivateComponentMenuActionItemInteraction;
+export type AnyComponentInteraction = AnyComponentButtonInteraction | AnyComponentSelectMenuInteraction | AnyComponentMenuActionItemInteraction;
 
 export interface GuildModalSubmitInteraction extends Guildify<ModalSubmitInteraction<Types.Channels.AnyTextableGuildChannel>> {}
 export interface PrivateModalSubmitInteraction extends Privatify<ModalSubmitInteraction<Types.Channels.AnyPrivateChannel | Types.Shared.Uncached>> {}
@@ -360,6 +372,11 @@ export interface RawModalSubmitComponentsNullableStringValue<T extends ModalComp
     value: string | null;
 }
 
+export interface RawModalSubmitComponentsNullableNumberValue<T extends ModalComponentTypes = ModalComponentTypes> extends RawModalSubmitComponentsBase {
+    type: T;
+    value: number | null;
+}
+
 /** @deprecated */
 interface RawModalComponentsActionRow<T extends RawModalSubmitComponents> {
     components: Array<T>;
@@ -399,12 +416,13 @@ export type ToModalSubmitComponentFromRaw<T extends RawModalSubmitComponentsActi
                                         : T extends RawModalSubmitCheckboxComponent ? ModalSubmitCheckboxComponent
                                             : T extends RawModalSubmitCheckboxGroupComponent ? ModalSubmitCheckboxGroupComponent
                                                 : T extends RawModalSubmitRadioGroupComponent ? ModalSubmitRadioGroupComponent
-                                                    : never;
+                                                    : T extends RawModalSubmitColorPickerComponent ? ModalSubmitColorPickerComponent
+                                                        : never;
 
 /** @deprecated */
 export type RawModalSubmitComponentsActionRow = RawModalComponentsActionRow<RawModalSubmitComponents>;
 export type RawModalSubmitComponentsLabel = RawModalComponentsLabel<RawModalSubmitComponents>;
-export type RawModalSubmitComponents = RawModalSubmitTextInputComponent | RawModalSubmitFileUploadComponent | RawModalSubmitSelectComponents | RawModalSubmitCheckboxComponent | RawModalSubmitCheckboxGroupComponent | RawModalSubmitRadioGroupComponent;
+export type RawModalSubmitComponents = RawModalSubmitTextInputComponent | RawModalSubmitFileUploadComponent | RawModalSubmitSelectComponents | RawModalSubmitCheckboxComponent | RawModalSubmitCheckboxGroupComponent | RawModalSubmitRadioGroupComponent | RawModalSubmitColorPickerComponent;
 export type RawModalSubmitSelectComponents = RawModalSubmitStringSelectComponent | RawModalSubmitUserSelectComponent | RawModalSubmitRoleSelectComponent | RawModalSubmitMentionableSelectComponent | RawModalSubmitChannelSelectComponent;
 export interface RawModalSubmitTextInputComponent extends RawModalSubmitComponentsStringValue<ComponentTypes.TEXT_INPUT> {}
 export interface RawModalSubmitStringSelectComponent extends RawModalSubmitComponentsStringValues<ComponentTypes.STRING_SELECT> {}
@@ -416,6 +434,7 @@ export interface RawModalSubmitFileUploadComponent extends RawModalSubmitCompone
 export interface RawModalSubmitCheckboxComponent extends RawModalSubmitComponentsBooleanValue<ComponentTypes.CHECKBOX> { }
 export interface RawModalSubmitCheckboxGroupComponent extends RawModalSubmitComponentsStringValues<ComponentTypes.CHECKBOX_GROUP> {}
 export interface RawModalSubmitRadioGroupComponent extends RawModalSubmitComponentsNullableStringValue<ComponentTypes.RADIO_GROUP> {}
+export interface RawModalSubmitColorPickerComponent extends RawModalSubmitComponentsNullableNumberValue<ComponentTypes.COLOR_PICKER> {}
 export type RawModalSubmitTextDisplayComponent = Omit<Types.Channels.TextDisplayComponent, "content">;
 
 interface ModalSubmitComponentsBase {
@@ -443,6 +462,11 @@ export interface ModalSubmitComponentsNullableStringValue<T extends ModalCompone
     value: string | null;
 }
 
+export interface ModalSubmitComponentsNullableNumberValue<T extends ModalComponentTypes = ModalComponentTypes> extends ModalSubmitComponentsBase {
+    type: T;
+    value: number | null;
+}
+
 export type ToRawFromModalSubmitComponent<T extends ModalSubmitComponentsActionRow | ModalSubmitComponentsLabel | ModalSubmitComponents>
     = T extends ModalSubmitComponentsActionRow ? RawModalSubmitComponentsActionRow
         : T extends ModalSubmitComponentsLabel ? RawModalSubmitComponentsLabel
@@ -456,12 +480,13 @@ export type ToRawFromModalSubmitComponent<T extends ModalSubmitComponentsActionR
                                         : T extends ModalSubmitCheckboxComponent ? RawModalSubmitCheckboxComponent
                                             : T extends ModalSubmitCheckboxGroupComponent ? RawModalSubmitCheckboxGroupComponent
                                                 : T extends ModalSubmitRadioGroupComponent ? RawModalSubmitRadioGroupComponent
-                                                    : never;
+                                                    : T extends ModalSubmitColorPickerComponent ? RawModalSubmitColorPickerComponent
+                                                        : never;
 
 /** @deprecated */
 export type ModalSubmitComponentsActionRow = ModalComponentsActionRow<ModalSubmitComponents>;
 export type ModalSubmitComponentsLabel = ModalComponentsLabel<ModalSubmitComponents>;
-export type ModalSubmitComponents = ModalSubmitTextInputComponent | ModalSubmitSelectComponents | ModalSubmitFileUploadComponent | ModalSubmitCheckboxComponent | ModalSubmitCheckboxGroupComponent | ModalSubmitRadioGroupComponent;
+export type ModalSubmitComponents = ModalSubmitTextInputComponent | ModalSubmitSelectComponents | ModalSubmitFileUploadComponent | ModalSubmitCheckboxComponent | ModalSubmitCheckboxGroupComponent | ModalSubmitRadioGroupComponent | ModalSubmitColorPickerComponent;
 export type ModalSubmitSelectComponents = ModalSubmitStringSelectComponent | ModalSubmitUserSelectComponent | ModalSubmitRoleSelectComponent | ModalSubmitMentionableSelectComponent | ModalSubmitChannelSelectComponent;
 export interface ModalSubmitTextInputComponent extends ModalSubmitComponentsStringValue<ComponentTypes.TEXT_INPUT> {}
 export interface ModalSubmitStringSelectComponent extends ModalSubmitComponentsStringValues<ComponentTypes.STRING_SELECT> {}
@@ -473,6 +498,7 @@ export interface ModalSubmitFileUploadComponent extends ModalSubmitComponentsStr
 export interface ModalSubmitCheckboxComponent extends ModalSubmitComponentsBooleanValue<ComponentTypes.CHECKBOX> {}
 export interface ModalSubmitCheckboxGroupComponent extends ModalSubmitComponentsStringValues<ComponentTypes.CHECKBOX_GROUP> { }
 export interface ModalSubmitRadioGroupComponent extends ModalSubmitComponentsNullableStringValue<ComponentTypes.RADIO_GROUP> {}
+export interface ModalSubmitColorPickerComponent extends ModalSubmitComponentsNullableNumberValue<ComponentTypes.COLOR_PICKER> {}
 export type ModalSubmitTextDisplayComponent = Omit<Types.Channels.TextDisplayComponent, "content">;
 
 export type ApplicationCommandTypesWithTarget = ApplicationCommandTypes.USER | ApplicationCommandTypes.MESSAGE;
@@ -548,6 +574,7 @@ export interface ModalSubmitComponentTypeMap {
     [ComponentTypes.RADIO_GROUP]: ModalSubmitRadioGroupComponent;
     [ComponentTypes.CHECKBOX_GROUP]: ModalSubmitCheckboxGroupComponent;
     [ComponentTypes.CHECKBOX]: ModalSubmitCheckboxComponent;
+    [ComponentTypes.COLOR_PICKER]: ModalSubmitColorPickerComponent;
 }
 
 export interface RawModalSubmitComponentTypeMap {
@@ -564,6 +591,7 @@ export interface RawModalSubmitComponentTypeMap {
     [ComponentTypes.RADIO_GROUP]: RawModalSubmitRadioGroupComponent;
     [ComponentTypes.CHECKBOX_GROUP]: RawModalSubmitCheckboxGroupComponent;
     [ComponentTypes.CHECKBOX]: RawModalSubmitCheckboxComponent;
+    [ComponentTypes.COLOR_PICKER]: RawModalSubmitColorPickerComponent;
 }
 
 /* eslint-enable @typescript-eslint/member-ordering */

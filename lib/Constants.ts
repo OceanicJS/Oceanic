@@ -993,14 +993,23 @@ export enum ComponentTypes {
     CHECKBOX_GROUP = 22,
     /** Single checkbox for binary choice */
     CHECKBOX = 23,
+    /** Expandable groups of components */
+    COLLAPSIBLE = 24,
+    /** Button that opens a menu of actions */
+    OVERFLOW_MENU = 25,
+    /** An action inside an overflow menu */
+    MENU_ACTION_ITEM = 26,
+
+    /** Color selection input */
+    COLOR_PICKER = 28,
 }
 
 export type SelectMenuNonResolvedTypes = ComponentTypes.STRING_SELECT;
 export type SelectMenuResolvedTypes = ComponentTypes.USER_SELECT | ComponentTypes.ROLE_SELECT | ComponentTypes.MENTIONABLE_SELECT | ComponentTypes.CHANNEL_SELECT;
 export type SelectMenuTypes = SelectMenuNonResolvedTypes | SelectMenuResolvedTypes;
 
-export type MessageComponentTypes = ComponentTypes.BUTTON | SelectMenuTypes;
-export type ModalComponentTypes = ComponentTypes.CHECKBOX | ComponentTypes.CHECKBOX_GROUP | ComponentTypes.RADIO_GROUP | ComponentTypes.TEXT_INPUT | SelectMenuTypes | ComponentTypes.FILE_UPLOAD;
+export type MessageComponentTypes = ComponentTypes.BUTTON | SelectMenuTypes | ComponentTypes.MENU_ACTION_ITEM;
+export type ModalComponentTypes = ComponentTypes.CHECKBOX | ComponentTypes.CHECKBOX_GROUP | ComponentTypes.RADIO_GROUP | ComponentTypes.TEXT_INPUT | SelectMenuTypes | ComponentTypes.FILE_UPLOAD | ComponentTypes.COLOR_PICKER;
 
 export enum ButtonStyles {
     /** The most important or recommended action in a group of options */
@@ -1015,6 +1024,25 @@ export enum ButtonStyles {
     LINK = 5,
     /** Purchase */
     PREMIUM = 6,
+}
+
+export enum MenuActionItemStyles {
+    /** A standard action */
+    DEFAULT = 1,
+    /** An action with irreversible consequences */
+    DANGER = 2,
+    /** Navigates to a URL */
+    LINK = 3,
+}
+
+export enum ThumbnailSizes {
+    /** Large, shrinks when there's less room */
+    LARGE_RESPONSIVE = 0,
+    LARGE = 1,
+    /** Medium, shrinks when there's less room */
+    MEDIUM_RESPONSIVE = 2,
+    MEDIUM = 3,
+    SMALL = 4,
 }
 
 export enum TextInputStyles {

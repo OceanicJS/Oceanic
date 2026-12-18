@@ -1,4 +1,10 @@
-import { ButtonStyles, CheckpointCardColorPalettes, CheckpointVersions, ComponentTypes } from "../../Constants";
+import {
+    ButtonStyles,
+    CheckpointCardColorPalettes,
+    CheckpointVersions,
+    ComponentTypes,
+    MenuActionItemStyles,
+} from "../../Constants";
 
 import type * as Types from "../../types/namespaced";
 
@@ -251,6 +257,7 @@ const FROM_RAW: { [K in ComponentTypes]: (input: Types.Channels.RawMessageCompon
     [ComponentTypes.THUMBNAIL]: component => ({
         description: component.description,
         media: unfurledMediaItemFromRaw(component.media),
+        size: component.size,
         spoiler: component.spoiler,
         id: component.id,
         type: component.type,
@@ -353,6 +360,45 @@ const FROM_RAW: { [K in ComponentTypes]: (input: Types.Channels.RawMessageCompon
             label: o.label,
             value: o.value,
         })),
+        required: component.required,
+        id: component.id,
+        type: component.type,
+    }),
+    [ComponentTypes.COLLAPSIBLE]: (component, warn) => ({
+        items: component.items.map(i => ({
+            components: arrayFromRaw(i.components, warn),
+            description: i.description,
+            expanded: i.expanded,
+            label: i.label,
+        })),
+        id: component.id,
+        type: component.type,
+    }),
+    [ComponentTypes.OVERFLOW_MENU]: (component, warn) => ({
+        groups: component.groups.map(g => ({
+            components: arrayFromRaw(g.components, warn),
+            label: g.label,
+        })),
+        id: component.id,
+        type: component.type,
+    }),
+    [ComponentTypes.MENU_ACTION_ITEM]: (component) => {
+        if (component.style === MenuActionItemStyles.LINK) return component;
+
+        return {
+            customID: component.custom_id,
+            description: component.description,
+            disabled: component.disabled,
+            emoji: component.emoji,
+            label: component.label,
+            style: component.style,
+            id: component.id,
+            type: component.type,
+        };
+    },
+    [ComponentTypes.COLOR_PICKER]: component => ({
+        customID: component.custom_id,
+        default: component.default,
         required: component.required,
         id: component.id,
         type: component.type,
@@ -477,6 +523,7 @@ const TO_RAW: { [K in ComponentTypes]: (input: Types.Channels.MessageComponentTy
     [ComponentTypes.THUMBNAIL]: component => ({
         description: component.description,
         media: unfurledMediaItemToRaw(component.media),
+        size: component.size,
         spoiler: component.spoiler,
         id: component.id,
         type: component.type,
@@ -567,6 +614,45 @@ const TO_RAW: { [K in ComponentTypes]: (input: Types.Channels.MessageComponentTy
             label: o.label,
             value: o.value,
         })),
+        required: component.required,
+        id: component.id,
+        type: component.type,
+    }),
+    [ComponentTypes.COLLAPSIBLE]: component => ({
+        items: component.items.map(i => ({
+            components: i.components.map(c => toRaw(c)),
+            description: i.description,
+            expanded: i.expanded,
+            label: i.label,
+        })),
+        id: component.id,
+        type: component.type,
+    }),
+    [ComponentTypes.OVERFLOW_MENU]: component => ({
+        groups: component.groups.map(g => ({
+            components: g.components.map(c => toRaw(c)),
+            label: g.label,
+        })),
+        id: component.id,
+        type: component.type,
+    }),
+    [ComponentTypes.MENU_ACTION_ITEM]: (component) => {
+        if (component.style === MenuActionItemStyles.LINK) return component;
+
+        return {
+            custom_id: component.customID,
+            description: component.description,
+            disabled: component.disabled,
+            emoji: component.emoji,
+            label: component.label,
+            style: component.style,
+            id: component.id,
+            type: component.type,
+        };
+    },
+    [ComponentTypes.COLOR_PICKER]: component => ({
+        custom_id: component.customID,
+        default: component.default,
         required: component.required,
         id: component.id,
         type: component.type,

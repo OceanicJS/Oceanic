@@ -2,6 +2,7 @@
 import {
     ComponentTypes,
     InteractionResponseTypes,
+    type MessageComponentTypes,
     type SelectMenuTypes,
     type InteractionTypes,
     type InteractionContextTypes,
@@ -28,7 +29,7 @@ import type Client from "../Client";
 import type * as Types from "../types/namespaced";
 
 /** Represents a component interaction. */
-export default class ComponentInteraction<V extends ComponentTypes.BUTTON | SelectMenuTypes = ComponentTypes.BUTTON | SelectMenuTypes, T extends Types.Channels.AnyInteractionChannel | Types.Shared.Uncached = Types.Channels.AnyInteractionChannel | Types.Shared.Uncached> extends Interaction {
+export default class ComponentInteraction<V extends MessageComponentTypes = MessageComponentTypes, T extends Types.Channels.AnyInteractionChannel | Types.Shared.Uncached = Types.Channels.AnyInteractionChannel | Types.Shared.Uncached> extends Interaction {
     private _cachedChannel!: T extends Types.Channels.AnyInteractionChannel ? T : undefined;
     private _cachedGuild?: T extends Types.Channels.AnyTextableGuildChannel ? Guild : Guild | null;
     /** The permissions the bot has in the channel this interaction was sent from. If in a dm/group dm, this will contain `ATTACH_FILES`, `EMBED_LINKS`, and `MENTION_EVERYONE`. In addition, `USE_EXTERNAL_EMOJIS` will be included for DMs with the app's bot user. */
@@ -42,7 +43,7 @@ export default class ComponentInteraction<V extends ComponentTypes.BUTTON | Sele
     /** The context this interaction was sent from. */
     context?: InteractionContextTypes;
     /** The data associated with the interaction. */
-    data: V extends ComponentTypes.BUTTON ? Types.Interactions.MessageComponentButtonInteractionData : Types.Interactions.MessageComponentSelectMenuInteractionData;
+    data: Types.Interactions.MessageComponentInteractionDataForType<V>;
     /** The entitlements for the user that created this interaction, and the guild it was created in. */
     entitlements: Array<Entitlement | TestEntitlement>;
     /** The id of the guild this interaction was sent from, if applicable. */
@@ -86,11 +87,12 @@ export default class ComponentInteraction<V extends ComponentTypes.BUTTON | Sele
         this.user = client.users.update((data.user ?? data.member!.user));
 
         switch (data.data.component_type) {
-            case ComponentTypes.BUTTON: {
+            case ComponentTypes.BUTTON:
+            case ComponentTypes.MENU_ACTION_ITEM: {
                 this.data = {
                     componentType: data.data.component_type,
                     customID: data.data.custom_id,
-                } as V extends ComponentTypes.BUTTON ? Types.Interactions.MessageComponentButtonInteractionData : Types.Interactions.MessageComponentSelectMenuInteractionData;
+                } as Types.Interactions.MessageComponentInteractionDataForType<V>;
                 break;
             }
             case ComponentTypes.STRING_SELECT:
@@ -138,7 +140,7 @@ export default class ComponentInteraction<V extends ComponentTypes.BUTTON | Sele
                     customID: data.data.custom_id,
                     values: new SelectMenuValuesWrapper(resolved, data.data.values!),
                     resolved,
-                } as V extends ComponentTypes.BUTTON ? Types.Interactions.MessageComponentButtonInteractionData : Types.Interactions.MessageComponentSelectMenuInteractionData;
+                } as Types.Interactions.MessageComponentInteractionDataForType<V>;
                 break;
             }
         }
@@ -365,6 +367,11 @@ export default class ComponentInteraction<V extends ComponentTypes.BUTTON | Sele
     /** Whether this interaction is a button interaction. The only difference on using this method over a simple if statement is to easily update all the interaction properties typing definitions based on the component type. */
     isButtonComponentInteraction(): this is ComponentInteraction<ComponentTypes.BUTTON, T> {
         return this.data.componentType === ComponentTypes.BUTTON;
+    }
+
+    /** Whether this interaction is a menu action item interaction. The only difference on using this method over a simple if statement is to easily update all the interaction properties typing definitions based on the component type. */
+    isMenuActionItemComponentInteraction(): this is ComponentInteraction<ComponentTypes.MENU_ACTION_ITEM, T> {
+        return this.data.componentType === ComponentTypes.MENU_ACTION_ITEM;
     }
 
     /** Whether this interaction is a select menu interaction. The only difference on using this method over a simple if statement is to easily update all the interaction properties typing definitions based on the component type. */
