@@ -57,6 +57,10 @@ export default class Channel extends Base {
                 return new MediaChannel(data as Types.Channels.RawMediaChannel, client) as T;
             }
             default: {
+                // known types without their own class are expected here, only warn for ones we don't know about at all
+                if ((ChannelTypes[data.type] as string | undefined) === undefined) {
+                    client.emit("warn", `Unknown channel type ${data.type as number}, falling back to Channel.`);
+                }
                 return new Channel(data, client) as T;
             }
         }

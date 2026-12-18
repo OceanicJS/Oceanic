@@ -143,6 +143,14 @@ export default class ComponentInteraction<V extends MessageComponentTypes = Mess
                 } as Types.Interactions.MessageComponentInteractionDataForType<V>;
                 break;
             }
+            default: {
+                const raw = data.data as Omit<Types.Interactions.RawMessageComponentInteractionData, "component_type"> & { component_type: ComponentTypes };
+                client.emit("warn", `Unknown component interaction type ${raw.component_type}, only customID will be present.`);
+                this.data = {
+                    componentType: raw.component_type,
+                    customID: raw.custom_id,
+                } as Types.Interactions.MessageComponentInteractionDataForType<V>;
+            }
         }
     }
 

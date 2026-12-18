@@ -314,7 +314,8 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
                 break;
             }
 
-            default: { this.client.emit("warn", `Unrecognized gateway packet: ${packet}`, this);
+            default: {
+                this.client.emit("warn", `Unrecognized gateway packet opcode ${(packet as { op: number }).op}: ${JSON.stringify(packet)}`, this);
             }
         }
     }

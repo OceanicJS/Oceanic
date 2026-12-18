@@ -54,6 +54,7 @@ export default class Interaction extends Base {
                 return new ModalSubmitInteraction(data as Types.Interactions.RawModalSubmitInteraction, client) as T;
             }
             default: {
+                client.emit("warn", `Unknown interaction type ${data.type as number}, falling back to Interaction.`);
                 return new Interaction(data, client) as never;
             }
         }
