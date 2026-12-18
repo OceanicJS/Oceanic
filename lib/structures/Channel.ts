@@ -57,9 +57,14 @@ export default class Channel extends Base {
                 return new MediaChannel(data as Types.Channels.RawMediaChannel, client) as T;
             }
             default: {
+                const guildChannel = "guild_id" in data && !!data.guild_id;
                 // known types without their own class are expected here, only warn for ones we don't know about at all
                 if ((ChannelTypes[data.type] as string | undefined) === undefined) {
-                    client.emit("warn", `Unknown channel type ${data.type as number}, falling back to Channel.`);
+                    client.emit("warn", `Unknown channel type ${data.type as number}, falling back to ${guildChannel ? "GuildChannel" : "Channel"}.`);
+                }
+                // so guild channels without their own class still have their guild, name, etc
+                if (guildChannel) {
+                    return new GuildChannel(data as Types.Channels.RawGuildChannel, client) as never;
                 }
                 return new Channel(data, client) as T;
             }
@@ -108,3 +113,4 @@ const AnnouncementThreadChannel = (require("./AnnouncementThreadChannel") as typ
 const StageChannel = (require("./StageChannel") as typeof import("./StageChannel")).default;
 const ForumChannel = (require("./ForumChannel") as typeof import("./ForumChannel")).default;
 const MediaChannel = (require("./MediaChannel") as typeof import("./MediaChannel")).default;
+const GuildChannel = (require("./GuildChannel") as typeof import("./GuildChannel")).default;
