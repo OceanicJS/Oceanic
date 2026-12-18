@@ -69,6 +69,7 @@ const Role = (await import("./dist/lib/structures/Role.js")).default.default;
 const Routes = (await import("./dist/lib/util/Routes.js")).default;
 const SelectMenuValuesWrapper = (await import ("./dist/lib/util/interactions/SelectMenuValuesWrapper.js")).default.default;
 const SequentialBucket = (await import("./dist/lib/rest/SequentialBucket.js")).default.default;
+const ServerHubChannel = (await import("./dist/lib/structures/ServerHubChannel.js")).default.default;
 const Shard = (await import("./dist/lib/gateway/Shard.js")).default.default;
 const ShardManager = (await import("./dist/lib/gateway/ShardManager.js")).default.default;
 const SimpleCollection = (await import("./dist/lib/util/SimpleCollection.js")).default.default;
@@ -168,6 +169,7 @@ export {
     Routes,
     SelectMenuValuesWrapper,
     SequentialBucket,
+    ServerHubChannel,
     Shard,
     ShardManager,
     SimpleCollection,

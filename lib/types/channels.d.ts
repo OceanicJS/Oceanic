@@ -127,6 +127,7 @@ export interface RawPrivateThreadChannel extends Omit<RawAnnouncementThreadChann
 export interface RawThreadOnlyChannel extends Omit<RawGuildChannel, "type">, Required<Pick<RawChannel, "position" | "topic" | "flags" | "permission_overwrites" | "rate_limit_per_user" | "nsfw" | "available_tags" | "default_reaction_emoji" | "last_message_id" | "default_sort_order" | "default_thread_rate_limit_per_user" | "default_auto_archive_duration" | "default_forum_layout">> { type: ThreadOnlyChannels }
 export interface RawForumChannel extends Omit<RawThreadOnlyChannel, "type"> { type: ChannelTypes.GUILD_FORUM }
 export interface RawMediaChannel extends Omit<RawThreadOnlyChannel, "type"> { type: ChannelTypes.GUILD_MEDIA }
+export interface RawServerHubChannel extends Omit<RawGuildChannel, "type">, Required<Pick<RawChannel, "permission_overwrites" | "position">> { type: ChannelTypes.GUILD_SERVER_HUB }
 
 export interface PartialChannel extends Pick<RawChannel, "id" | "name" | "type"> {}
 export interface RawInteractionResolvedChannel extends Omit<Required<Pick<RawChannel, "id" | "type">>, "name">, Pick<RawChannel, "name" | "permissions" | "app_permissions" | "last_message_id" | "last_pin_timestamp" | "nsfw" | "parent_id" | "guild_id" | "flags" | "rate_limit_per_user" | "topic" | "position" | "thread_metadata"> { name: string | null }
@@ -343,6 +344,7 @@ export interface EditChannelOptionsMap {
     [ChannelTypes.GUILD_DIRECTORY]: never;
     [ChannelTypes.GUILD_FORUM]: EditForumChannelOptions;
     [ChannelTypes.GUILD_MEDIA]: EditMediaChannelOptions;
+    [ChannelTypes.GUILD_SERVER_HUB]: EditAnyGuildChannelOptions;
 }
 /* eslint-enable @typescript-eslint/member-ordering */
 

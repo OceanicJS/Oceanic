@@ -506,6 +506,11 @@ export interface JSONInviteRole extends JSONBase {
     position: number;
     unicodeEmoji: string | null;
 }
+export interface JSONServerHubChannel extends JSONGuildChannel {
+    permissionOverwrites: Array<JSONPermissionOverwrite>;
+    position: number;
+    type: ChannelTypes.GUILD_SERVER_HUB;
+}
 export interface JSONMediaChannel extends JSONThreadOnlyChannel {
     type: ChannelTypes.GUILD_MEDIA;
 }

@@ -73,6 +73,7 @@ export { default as Role } from "./structures/Role";
 export * as Routes from "./util/Routes";
 export { default as SelectMenuValuesWrapper } from "./util/interactions/SelectMenuValuesWrapper";
 export { default as SequentialBucket } from "./rest/SequentialBucket";
+export { default as ServerHubChannel } from "./structures/ServerHubChannel";
 export { default as SimpleCollection } from "./util/SimpleCollection";
 export { default as Shard } from "./gateway/Shard";
 export { default as ShardManager } from "./gateway/ShardManager";
