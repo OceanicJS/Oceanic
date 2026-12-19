@@ -93,17 +93,56 @@ export default class Util {
     _freeze<T>(obj: T, detail?: string): T {
         let message = "This is an error in the library and should be reported.";
         if (detail) {
-            message += `Detail: ${detail}`;
+            message += ` Detail: ${detail}`;
         }
         if (typeof obj !== "object" || obj === null || types.isProxy(obj)) {
             return obj;
         }
-        return new Proxy(obj, {
-            set: (target, prop, value, receiver): boolean => {
-                this._client.emit("error", new FrozenModificationError(message, prop));
-                return Reflect.set(target, prop, value, receiver);
+        return this._freezeDeep(obj, message, new WeakMap()) as T;
+    }
+
+    /** @internal only plain objects & arrays are wrapped, proxying things like buffers breaks their methods */
+    _freezeDeep(obj: object, message: string, seen: WeakMap<object, object>, path = ""): object {
+        const existing = seen.get(obj);
+        if (existing) {
+            return existing;
+        }
+        const emit = (operation: "set" | "delete" | "define", prop: string | symbol, value?: unknown): void => {
+            this._client.emit("error", new FrozenModificationError(message, prop, operation, path === "" ? String(prop) : `${path}.${String(prop)}`, value));
+        };
+        const proxy = new Proxy(obj, {
+            get: (target, prop, receiver): unknown => {
+                const value: unknown = Reflect.get(target, prop, receiver);
+                if (typeof value !== "object" || value === null || types.isProxy(value)) {
+                    return value;
+                }
+                const proto = Object.getPrototypeOf(value) as unknown;
+                if (!Array.isArray(value) && proto !== Object.prototype && proto !== null) {
+                    return value;
+                }
+                // proxies must return the exact value for non-configurable, non-writable properties
+                const desc = Reflect.getOwnPropertyDescriptor(target, prop);
+                if (desc && !desc.configurable && desc.writable === false) {
+                    return value;
+                }
+                return this._freezeDeep(value, message, seen, path === "" ? String(prop) : `${path}.${String(prop)}`);
+            },
+            set: (target, prop, value): boolean => {
+                emit("set", prop, value);
+                // passing the proxy as the receiver would also hit the defineProperty trap
+                return Reflect.set(target, prop, value);
+            },
+            deleteProperty: (target, prop): boolean => {
+                emit("delete", prop);
+                return Reflect.deleteProperty(target, prop);
+            },
+            defineProperty: (target, prop, descriptor): boolean => {
+                emit("define", prop);
+                return Reflect.defineProperty(target, prop, descriptor);
             },
         });
+        seen.set(obj, proxy);
+        return proxy;
     }
 
     /** @hidden intended for internal use only */

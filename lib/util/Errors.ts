@@ -1,5 +1,7 @@
 /** @module Errors */
 
+import { inspect } from "node:util";
+
 import type Client from "../Client";
 import type { IntentNames } from "../Constants";
 
@@ -71,13 +73,23 @@ export class NotImplementedError extends Error {
 
 export class FrozenModificationError extends Error {
     override name = "FrozenModificationError";
+    /** The type of modification that was attempted. */
+    operation?: "set" | "delete" | "define";
+    /** The full path to the modified property, from the root of the frozen object. */
+    path?: string;
     property: string | symbol;
-    constructor(detail: string | undefined, prop: string | symbol) {
+    constructor(detail: string | undefined, prop: string | symbol, operation?: "set" | "delete" | "define", path?: string, value?: unknown) {
         let message = "An attempt was made to modify a frozen object";
+        if (operation) {
+            const target = path ?? String(prop);
+            message += operation === "set" ? ` (set ${target} to ${inspect(value, { depth: 1, breakLength: Infinity, maxStringLength: 100 })})` : ` (${operation} ${target})`;
+        }
         if (detail) {
             message += `: ${detail}`;
         }
         super(message);
+        this.operation = operation;
+        this.path = path;
         this.property = prop;
     }
 }
