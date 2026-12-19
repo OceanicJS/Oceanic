@@ -90,6 +90,7 @@ export default class ShardManager extends Collection<number, Shard> {
             removeDisallowedIntents: options.removeDisallowedIntents ?? false,
             seedVoiceConnections: options.seedVoiceConnections ?? false,
             shardIDs: options.shardIDs ?? [],
+            waitForAllUsers: options.waitForAllUsers ?? false,
             ws: options.ws ?? {},
         };
 

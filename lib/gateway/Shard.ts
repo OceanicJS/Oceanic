@@ -9,7 +9,7 @@ import Bucket from "../rest/Bucket";
 import Base from "../structures/Base";
 import ClientApplication from "../structures/ClientApplication";
 import ExtendedUser from "../structures/ExtendedUser";
-import { GatewayError } from "../util/Errors";
+import { GatewayError, RateLimitedError } from "../util/Errors";
 import TypedEmitter from "../util/TypedEmitter";
 
 import CompressionConfigs from "./compression/config";
@@ -35,9 +35,10 @@ try {
 export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
     private _compressor: Compressor | undefined;
     private _connectTimeout: NodeJS.Timeout | null;
-    private _getAllUsersCount: Record<string, true>;
-    private _getAllUsersQueue: Array<string>;
+    // nonce -> the guild and options it was requested with
+    private _getAllUsersRequests: Map<string, { guildID: string; options: Types.Gateway.RequestGuildMembersOptions | undefined }>;
     private _guildCreateTimeout: NodeJS.Timeout | null;
+    private _guildsReceived: boolean;
     private _heartbeatInterval: NodeJS.Timeout | null;
     private _requestChannelInfoPromise: Record<string, { channels: Array<Types.Gateway.ChannelInfoWithChannel>; guildID: string; timeout: NodeJS.Timeout; reject(reason?: unknown): void; resolve(value: unknown): void }>;
     private _requestMembersPromise: Record<string, { members: Array<Member>; received: number; timeout: NodeJS.Timeout; reject(reason?: unknown): void; resolve(value: unknown): void }>;
@@ -93,9 +94,9 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
         this.connectAttempts = 0;
         this._connectTimeout = null;
         this.connecting = false;
-        this._getAllUsersCount = {};
-        this._getAllUsersQueue = [];
+        this._getAllUsersRequests = new Map();
         this._guildCreateTimeout = null;
+        this._guildsReceived = false;
         this._heartbeatInterval = null;
         this.id = id;
         this.lastHeartbeatAck = true;
@@ -117,6 +118,12 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
 
     private get _token(): string {
         return this.client.options.auth!;
+    }
+
+    private _getAllUsersDone(nonce: string): void {
+        if (this._getAllUsersRequests.delete(nonce) && this._guildsReceived) {
+            void this.checkReady();
+        }
     }
 
     private _ready(data: Types.GatewayRaw.ReadyPacket["d"]): void {
@@ -164,6 +171,75 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
         }
     }
 
+    // getAllUsers requests are low priority, so the hundreds sent after identifying don't hold up everything else
+    private async _requestGuildMembers(guildID: string, options: Types.Gateway.RequestGuildMembersOptions | undefined, getAllUsers: boolean): Promise<Array<Member>> {
+        const opts = {
+            guild_id: guildID,
+            limit: options?.limit ?? 0,
+            user_ids: options?.userIDs,
+            query: options?.query,
+            nonce: randomBytes(16).toString("hex"),
+            presences: options?.presences ?? false,
+        };
+        if (!opts.user_ids && !opts.query) {
+            opts.query = "";
+        }
+        if (!opts.query && !opts.user_ids) {
+            if (!(this.client.shards.options.intents & Intents.GUILD_MEMBERS)) {
+                throw new TypeError("Cannot request all members without the GUILD_MEMBERS intent.");
+            }
+            const guild = this.client.guilds.get(guildID);
+            if (guild) {
+                guild["updateMemberLimit"](true);
+            }
+        }
+        if (opts.presences && (!(this.client.shards.options.intents & Intents.GUILD_PRESENCES))) {
+            throw new TypeError("Cannot request presences without the GUILD_PRESENCES intent.");
+        }
+        if (opts.user_ids && opts.user_ids.length > 100) {
+            throw new TypeError("Cannot request more than 100 users at once.");
+        }
+        if (getAllUsers) {
+            this._getAllUsersRequests.set(opts.nonce, { guildID, options });
+        }
+        this.send(GatewayOPCodes.REQUEST_GUILD_MEMBERS, opts, false, getAllUsers);
+        return new Promise<Array<Member>>((resolve, reject) => this._requestMembersPromise[opts.nonce] = {
+            members: [],
+            received: 0,
+            timeout: setTimeout(() => {
+                resolve(this._requestMembersPromise[opts.nonce].members);
+                delete this._requestMembersPromise[opts.nonce];
+            }, options?.timeout ?? this.client.rest.options.requestTimeout),
+            resolve,
+            reject,
+        });
+    }
+
+    private _requestMembersRateLimited(nonce: string, retryAfter: number): void {
+        const delay = retryAfter * 1000;
+        const pending = this._requestMembersPromise[nonce];
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        if (pending) {
+            clearTimeout(pending.timeout);
+            delete this._requestMembersPromise[nonce];
+        }
+        const request = this._getAllUsersRequests.get(nonce);
+        if (request) {
+            // nothing waits on getAllUsers requests, so they're sent again instead
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+            pending?.resolve(pending.members);
+            // it stays pending until it's sent again, so waitForAllUsers can't become ready early. A reset clears it, so nothing is sent on a new connection
+            setTimeout(() => {
+                if (this._getAllUsersRequests.delete(nonce)) {
+                    void this._requestGuildMembers(request.guildID, request.options, true);
+                }
+            }, delay);
+            return;
+        }
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        pending?.reject(new RateLimitedError(`Requesting all members of a guild is ratelimited, retry after ${delay}ms`, delay));
+    }
+
     private _resume(): void {
         this.connectAttempts = 0;
         this.reconnectInterval = 1000;
@@ -177,25 +253,24 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
         this.emit("resume");
     }
 
+    // called once all guilds have been received
     private async checkReady(): Promise<void> {
-        if (!this.ready) {
-            if (this._getAllUsersQueue.length !== 0) {
-                const id = this._getAllUsersQueue.shift()!;
-                await this.requestGuildMembers(id);
-                return;
-            }
-            if (Object.keys(this._getAllUsersCount).length === 0) {
-                this.ready = true;
-                this.emit("ready");
-            }
+        if (this.ready) {
+            return;
         }
+        this._guildsReceived = true;
+        if (this.client.shards.options.waitForAllUsers && this._getAllUsersRequests.size !== 0) {
+            return;
+        }
+        this.ready = true;
+        this.emit("ready");
     }
 
     private createGuild(data: Types.Guilds.RawGuild): Guild {
         this.client.guildShardMap.set(data.id, this.id);
         const guild = this.client.guilds.update(data);
         if (this.client.shards.options.getAllUsers && guild.members.size < guild.memberCount) {
-            void this.requestGuildMembers(guild.id, { presences: (this.client.shards.options.intents & Intents.GUILD_PRESENCES) === Intents.GUILD_PRESENCES });
+            void this._requestGuildMembers(guild.id, { presences: (this.client.shards.options.intents & Intents.GUILD_PRESENCES) === Intents.GUILD_PRESENCES }, true);
         }
 
         return guild;
@@ -597,9 +672,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
         this.ws = null;
         this._heartbeatInterval = null;
         this._guildCreateTimeout = null;
-        this.globalBucket = new Bucket(120, 60000, { reservedTokens: 5 });
         this.presence = structuredClone(this.client.shards.options.presence);
-        this.presenceUpdateBucket = new Bucket(5, 20000);
         this.resumeURL = null;
     }
 
@@ -668,48 +741,12 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
     }
 
     /**
-     * Request the members of a guild.
+     * Request the members of a guild. Requesting all members is ratelimited by Discord to once per guild every 30 seconds, and rejects with a {@link Errors~RateLimitedError | RateLimitedError} if exceeded.
      * @param guildID The ID of the guild to request the members of.
      * @param options The options for requesting the members.
      */
     async requestGuildMembers(guildID: string, options?: Types.Gateway.RequestGuildMembersOptions): Promise<Array<Member>> {
-        const opts = {
-            guild_id: guildID,
-            limit: options?.limit ?? 0,
-            user_ids: options?.userIDs,
-            query: options?.query,
-            nonce: randomBytes(16).toString("hex"),
-            presences: options?.presences ?? false,
-        };
-        if (!opts.user_ids && !opts.query) {
-            opts.query = "";
-        }
-        if (!opts.query && !opts.user_ids) {
-            if (!(this.client.shards.options.intents & Intents.GUILD_MEMBERS)) {
-                throw new TypeError("Cannot request all members without the GUILD_MEMBERS intent.");
-            }
-            const guild = this.client.guilds.get(guildID);
-            if (guild) {
-                guild["updateMemberLimit"](true);
-            }
-        }
-        if (opts.presences && (!(this.client.shards.options.intents & Intents.GUILD_PRESENCES))) {
-            throw new TypeError("Cannot request presences without the GUILD_PRESENCES intent.");
-        }
-        if (opts.user_ids && opts.user_ids.length > 100) {
-            throw new TypeError("Cannot request more than 100 users at once.");
-        }
-        this.send(GatewayOPCodes.REQUEST_GUILD_MEMBERS, opts);
-        return new Promise<Array<Member>>((resolve, reject) => this._requestMembersPromise[opts.nonce] = {
-            members: [],
-            received: 0,
-            timeout: setTimeout(() => {
-                resolve(this._requestMembersPromise[opts.nonce].members);
-                delete this._requestMembersPromise[opts.nonce];
-            }, options?.timeout ?? this.client.rest.options.requestTimeout),
-            resolve,
-            reject,
-        });
+        return this._requestGuildMembers(guildID, options, false);
     }
 
     /**
@@ -753,8 +790,8 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
         }
 
         this._requestMembersPromise = {};
-        this._getAllUsersCount = {};
-        this._getAllUsersQueue = [];
+        this._getAllUsersRequests = new Map();
+        this._guildsReceived = false;
         this.latency = Infinity;
         this.lastHeartbeatAck = true;
         this.lastHeartbeatReceived = 0;
@@ -764,6 +801,9 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
             clearTimeout(this._connectTimeout);
         }
         this._connectTimeout = null;
+        // ratelimits are per connection, so a new connection gets fresh buckets
+        this.globalBucket = new Bucket(120, 60000, { reservedTokens: 5 });
+        this.presenceUpdateBucket = new Bucket(5, 20000);
     }
 
     resume(): void {
@@ -775,13 +815,15 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
         });
     }
 
-    send(op: GatewayOPCodes, data: unknown, priority = false): void {
-        if (this.ws?.readyState === WebSocket.OPEN) {
+    send(op: GatewayOPCodes, data: unknown, priority = false, low = false): void {
+        const ws = this.ws;
+        if (ws?.readyState === WebSocket.OPEN) {
             let i = 0, waitFor = 1;
             const func = (): void => {
-                if (++i >= waitFor && this.ws?.readyState === WebSocket.OPEN) {
+                // anything still queued from an old connection is dropped, or it could be sent before identify on the new one
+                if (++i >= waitFor && this.ws === ws && ws.readyState === WebSocket.OPEN) {
                     const d: string | Buffer = Erlpack ? Erlpack.pack({ op, d: data }) : JSON.stringify({ op, d: data });
-                    this.ws.send(d);
+                    ws.send(d);
                     if (typeof data === "object" && data && "token" in data) {
                         (data as { token: string }).token = "[REMOVED]";
                     }
@@ -792,7 +834,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
                 ++waitFor;
                 this.presenceUpdateBucket.queue(func, priority);
             }
-            this.globalBucket.queue(func, priority);
+            this.globalBucket.queue(func, priority, low);
         }
     }
 

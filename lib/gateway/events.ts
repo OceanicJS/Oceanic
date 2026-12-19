@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 
-import { ChannelTypes, ComponentTypes, InteractionTypes } from "../Constants";
+import { ChannelTypes, ComponentTypes, GatewayOPCodes, InteractionTypes } from "../Constants";
 import AuditLogEntry from "../structures/AuditLogEntry";
 import AutoModerationRule from "../structures/AutoModerationRule";
 import Channel from "../structures/Channel";
@@ -291,11 +291,7 @@ export async function GUILD_MEMBERS_CHUNK(data: DispatchEventMap["GUILD_MEMBERS_
             shard["_requestMembersPromise"][data.nonce].resolve(shard["_requestMembersPromise"][data.nonce].members);
             delete shard["_requestMembersPromise"][data.nonce];
         }
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        if (shard["_getAllUsersCount"][data.guild_id]) {
-            delete shard["_getAllUsersCount"][data.guild_id];
-            void shard["checkReady"]();
-        }
+        shard["_getAllUsersDone"](data.nonce);
     }
 
     shard.client.emit("guildMemberChunk", members, shard);
@@ -781,6 +777,9 @@ export async function RESUMED(data: DispatchEventMap["RESUMED"], shard: Shard): 
 }
 
 export async function RATE_LIMITED(data: DispatchEventMap["RATE_LIMITED"], shard: Shard): Promise<void> {
+    if (data.opcode === GatewayOPCodes.REQUEST_GUILD_MEMBERS && "nonce" in data.meta && data.meta.nonce) {
+        shard["_requestMembersRateLimited"](data.meta.nonce, data.retry_after);
+    }
     shard.client.emit("rateLimited", data, shard);
 }
 

@@ -1572,7 +1572,7 @@ export default class Guild extends Base {
     }
 
     /**
-     * Request members from this guild.
+     * Request members from this guild. Requesting all members is ratelimited by Discord to once per guild every 30 seconds, and rejects with a {@link Errors~RateLimitedError | RateLimitedError} if exceeded.
      * @param options The options for fetching the members.
      */
     async requestMembers(options?: Types.Gateway.RequestGuildMembersOptions): Promise<Array<Member>> {

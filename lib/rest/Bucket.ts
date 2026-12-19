@@ -6,7 +6,7 @@
 
 /** A bucket. */
 export default class Bucket {
-    private _queue: Array<{ priority: boolean; func(): void }> = [];
+    private _queue: Array<{ low: boolean; priority: boolean; func(): void }> = [];
     interval: number;
     lastReset: number;
     lastSend: number;
@@ -66,12 +66,16 @@ export default class Bucket {
      * Add an item to the queue.
      * @param func The function to queue.
      * @param priority If true, the item will be added to the front of the queue.
+     * @param low If true, everything that isn't low will be added ahead of the item.
      */
-    queue(func: () => void, priority = false): void {
+    queue(func: () => void, priority = false, low = false): void {
         if (priority) {
-            this._queue.unshift({ func, priority });
+            this._queue.unshift({ func, low, priority });
+        } else if (low) {
+            this._queue.push({ func, low, priority });
         } else {
-            this._queue.push({ func, priority });
+            const index = this._queue.findIndex(item => item.low);
+            this._queue.splice(index === -1 ? this._queue.length : index, 0, { func, low, priority });
         }
         this.check();
     }

@@ -153,6 +153,11 @@ export interface GatewayOptions {
      * @defaultValue based on `firstShardID` & `lastShardID`
      */
     shardIDs?: Array<number>;
+    /**
+     * If shards should wait for the members requested by `getAllUsers` before becoming ready. Otherwise, shards become ready once their guilds are received, and members are requested in the background.
+     * @defaultValue false
+     */
+    waitForAllUsers?: boolean;
     /** The options to pass to constructed websockets. */
     ws?: WSClientOptions;
 }
