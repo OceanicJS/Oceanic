@@ -7,7 +7,8 @@
     "strict": true,
     "skipLibCheck": true,
     "emitDeclarationOnly": true,
+    "allowImportingTsExtensions": true,
     "outDir": "node_modules/.cache/tsconfig-eslint"
   },
-  "include": ["eslint.config.mts", "eslint.d.ts"]
+  "include": ["eslint.config.mts", "eslint.d.ts", "eslint-rules/*.mts"]
 }

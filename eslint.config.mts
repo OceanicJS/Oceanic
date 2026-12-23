@@ -3,6 +3,8 @@ import { defineConfig } from "eslint/config";
 import importNewlines from "eslint-plugin-import-newlines";
 import jsdoc from "eslint-plugin-jsdoc";
 
+import noMaybeThenableComparison from "./eslint-rules/no-maybe-thenable-comparison.mts";
+
 const files = ["**/*.ts", "**/*.mts", "**/*.cts"];
 
 // the /node preset is not used since it adds .js to relative imports, which breaks commonjs resolution
@@ -13,9 +15,11 @@ export default defineConfig(
         plugins: {
             "import-newlines": importNewlines,
             jsdoc,
+            "local": { rules: { "no-maybe-thenable-comparison": noMaybeThenableComparison } },
         },
         rules: {
             "import-newlines/enforce": ["error", 4],
+            "local/no-maybe-thenable-comparison": "error",
             "jsdoc/check-alignment": "error",
             "jsdoc/check-indentation": "error",
             "jsdoc/no-types": "error",
