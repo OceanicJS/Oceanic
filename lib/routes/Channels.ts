@@ -781,7 +781,7 @@ export default class Channels {
             }).then(data => data.map(d => this._manager.client.util.updateMessage<T>(d)));
 
             for (const message of Array.from(messages)) {
-                const f = filter(message);
+                const f = await filter(message);
 
                 if (f === false) {
                     messages.splice(messages.indexOf(message), 1);
@@ -838,7 +838,7 @@ export default class Channels {
                     it.limit -= messages.length;
 
                     for (const message of Array.from(messages)) {
-                        const f = filter(message);
+                        const f = await filter(message);
                         if (f === false) {
                             messages.splice(messages.indexOf(message), 1);
                         }
@@ -1287,12 +1287,12 @@ export default class Channels {
             return 0;
         }
 
-        const filter = (message: Message<T>): boolean | "break" | PromiseLike<boolean | "break"> => {
+        const filter = async (message: Message<T>): Promise<boolean | "break"> => {
             if (message.timestamp.getTime() < Date.now() - 1209600000) {
                 return "break";
             }
 
-            return options.filter?.(message) ?? true;
+            return (await options.filter?.(message)) ?? true;
         };
         let chosenOption: "after" | "around" | "before";
         if (options.after) {
@@ -1309,7 +1309,7 @@ export default class Channels {
                 [chosenOption]: options[chosenOption],
             });
             for (const message of Array.from(messages)) {
-                const f = filter(message);
+                const f = await filter(message);
                 if (f === false) {
                     messages.splice(messages.indexOf(message), 1);
                 }
