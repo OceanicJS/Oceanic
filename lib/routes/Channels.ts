@@ -748,7 +748,7 @@ export default class Channels {
     /**
      * Get messages in a channel.
      * @param channelID The ID of the channel to get messages from.
-     * @param options The options for getting messages. `before`, `after`, and `around `All are mutually exclusive.
+     * @param options The options for getting messages. `before`, `after`, and `around` are all mutually exclusive.
      * @caching This method **may** cache its result. The result will not be cached if the channel is not cached.
      * @caches {@link TextableChannel#messages | TextableChannel#messages}<br>{@link ThreadChannel#messages | ThreadChannel#messages}<br>{@link PrivateChannel#messages | PrivateChannel#messages}
      * @see [Get Channel Messages](https://discord.com/developers/docs/resources/message#get-channel-messages)
@@ -811,7 +811,7 @@ export default class Channels {
     /**
      * Get an async iterator for getting messages in a channel.
      * @param channelID The ID of the channel to get messages from.
-     * @param options The options for getting messages. `before`, `after`, and `around `All are mutually exclusive.
+     * @param options The options for getting messages. `before` and `after` are mutually exclusive.
      * @caching This method **may** cache its result. The result will not be cached if the channel is not cached.
      * @caches {@link TextableChannel#messages | TextableChannel#messages}<br>{@link ThreadChannel#messages | ThreadChannel#messages}<br>{@link PrivateChannel#messages | PrivateChannel#messages}
      * @see [Get Channel Messages](https://discord.com/developers/docs/resources/message#get-channel-messages)
@@ -1277,7 +1277,7 @@ export default class Channels {
     /**
      * Purge an amount of messages from a channel.
      * @param channelID The ID of the channel to purge.
-     * @param options The options to purge. `before`, `after`, and `around `All are mutually exclusive.
+     * @param options The options to purge. `before`, `after` and `around` are mutually exclusive.
      * @caching This method **does not** cache its result.
      * @see [Get Channel Messages](https://discord.com/developers/docs/resources/message#get-channel-messages)
      * @see [Bulk Delete Messages](https://discord.com/developers/docs/resources/message#bulk-delete-messages)
