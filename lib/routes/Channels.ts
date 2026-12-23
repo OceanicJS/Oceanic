@@ -836,6 +836,8 @@ export default class Channels {
 
                     const originalCount = messages.length;
                     it.limit -= messages.length;
+                    // messages are returned newest first
+                    it.lastMessage = messages.at(chosenOption == "after" ? 0 : -1)?.id;
 
                     for (const message of Array.from(messages)) {
                         const f = await filter(message);
@@ -850,7 +852,6 @@ export default class Channels {
                         }
                     }
 
-                    it.lastMessage = messages.at(-1)?.id;
                     yield messages;
 
                     if (originalCount < 100 || it.limit <= 0) {

@@ -1335,7 +1335,8 @@ export default class Guilds {
             }
 
             bans = bans.concat(bansChunk);
-            optionValue = bansChunk.at(-1)!.user.id;
+            // bans are returned in ascending order of user ID
+            optionValue = bansChunk.at(chosenOption == "before" ? 0 : -1)!.user.id;
 
             if (bansChunk.length < 1000) {
                 break;
