@@ -748,7 +748,7 @@ export default class Channels {
     /**
      * Get messages in a channel.
      * @param channelID The ID of the channel to get messages from.
-     * @param options The options for getting messages. `before`, `after`, and `around `All are mutually exclusive.
+     * @param options The options for getting messages. `before`, `after`, and `around` are all mutually exclusive.
      * @caching This method **may** cache its result. The result will not be cached if the channel is not cached.
      * @caches {@link TextableChannel#messages | TextableChannel#messages}<br>{@link ThreadChannel#messages | ThreadChannel#messages}<br>{@link PrivateChannel#messages | PrivateChannel#messages}
      * @see [Get Channel Messages](https://discord.com/developers/docs/resources/message#get-channel-messages)
@@ -781,7 +781,7 @@ export default class Channels {
             }).then(data => data.map(d => this._manager.client.util.updateMessage<T>(d)));
 
             for (const message of Array.from(messages)) {
-                const f = filter(message);
+                const f = await filter(message);
 
                 if (f === false) {
                     messages.splice(messages.indexOf(message), 1);
@@ -811,7 +811,7 @@ export default class Channels {
     /**
      * Get an async iterator for getting messages in a channel.
      * @param channelID The ID of the channel to get messages from.
-     * @param options The options for getting messages. `before`, `after`, and `around `All are mutually exclusive.
+     * @param options The options for getting messages. `before` and `after` are mutually exclusive.
      * @caching This method **may** cache its result. The result will not be cached if the channel is not cached.
      * @caches {@link TextableChannel#messages | TextableChannel#messages}<br>{@link ThreadChannel#messages | ThreadChannel#messages}<br>{@link PrivateChannel#messages | PrivateChannel#messages}
      * @see [Get Channel Messages](https://discord.com/developers/docs/resources/message#get-channel-messages)
@@ -836,9 +836,11 @@ export default class Channels {
 
                     const originalCount = messages.length;
                     it.limit -= messages.length;
+                    // messages are returned newest first
+                    it.lastMessage = messages.at(chosenOption == "after" ? 0 : -1)?.id;
 
                     for (const message of Array.from(messages)) {
-                        const f = filter(message);
+                        const f = await filter(message);
                         if (f === false) {
                             messages.splice(messages.indexOf(message), 1);
                         }
@@ -850,7 +852,6 @@ export default class Channels {
                         }
                     }
 
-                    it.lastMessage = messages.at(-1)?.id;
                     yield messages;
 
                     if (originalCount < 100 || it.limit <= 0) {
@@ -1276,7 +1277,7 @@ export default class Channels {
     /**
      * Purge an amount of messages from a channel.
      * @param channelID The ID of the channel to purge.
-     * @param options The options to purge. `before`, `after`, and `around `All are mutually exclusive.
+     * @param options The options to purge. `before`, `after` and `around` are mutually exclusive.
      * @caching This method **does not** cache its result.
      * @see [Get Channel Messages](https://discord.com/developers/docs/resources/message#get-channel-messages)
      * @see [Bulk Delete Messages](https://discord.com/developers/docs/resources/message#bulk-delete-messages)
@@ -1287,12 +1288,12 @@ export default class Channels {
             return 0;
         }
 
-        const filter = (message: Message<T>): boolean | "break" | PromiseLike<boolean | "break"> => {
+        const filter = async (message: Message<T>): Promise<boolean | "break"> => {
             if (message.timestamp.getTime() < Date.now() - 1209600000) {
                 return "break";
             }
 
-            return options.filter?.(message) ?? true;
+            return (await options.filter?.(message)) ?? true;
         };
         let chosenOption: "after" | "around" | "before";
         if (options.after) {
@@ -1309,7 +1310,7 @@ export default class Channels {
                 [chosenOption]: options[chosenOption],
             });
             for (const message of Array.from(messages)) {
-                const f = filter(message);
+                const f = await filter(message);
                 if (f === false) {
                     messages.splice(messages.indexOf(message), 1);
                 }

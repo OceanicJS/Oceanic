@@ -1101,7 +1101,7 @@ export interface PurgeOptions<T extends AnyTextableGuildChannel | Types.Shared.U
     /** The reason for purging the messages. */
     reason?: string;
     /**
-     * A function used to reject certain messages. If `"break"` is returned, further iteration of messages will stop and purging will begin immediately.
+     * A function that returns true when a message is to be deleted. If `"break"` is returned, further iteration of messages will stop and purging will begin immediately.
      * @param message The message to filter.
      */
     filter?(message: Message<T>): boolean | "break" | PromiseLike<boolean | "break">;

@@ -224,7 +224,7 @@ export default class TextableChannel<CH extends Types.Channels.AnyTextableGuildC
 
     /**
      * Get messages in this channel.
-     * @param options The options for getting the messages. `before`, `after`, and `around `All are mutually exclusive.
+     * @param options The options for getting the messages. `before`, `after`, and `around` are all mutually exclusive.
      */
     async getMessages(options?: Types.Channels.GetChannelMessagesOptions): Promise<Array<Message<CH>>> {
         return this.client.rest.channels.getMessages<CH>(this.id, options);
@@ -320,7 +320,7 @@ export default class TextableChannel<CH extends Types.Channels.AnyTextableGuildC
 
     /**
      * Purge an amount of messages from this channel.
-     * @param options The options to purge. `before`, `after`, and `around `All are mutually exclusive.
+     * @param options The options to purge. `before`, `after`, and `around` are all mutually exclusive.
      */
     async purge(options: Types.Channels.PurgeOptions<CH>): Promise<number> {
         return this.client.rest.channels.purgeMessages(this.id, options);
