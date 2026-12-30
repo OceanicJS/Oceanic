@@ -624,6 +624,7 @@ export interface RawAllowedMentions {
 
 export interface RawMessage {
     activity?: MessageActivity;
+    actor?: Types.Users.RawUser;
     application?: Types.Applications.RawApplication; // @TODO specific properties sent
     application_id?: string;
     attachments: Array<RawAttachment>;

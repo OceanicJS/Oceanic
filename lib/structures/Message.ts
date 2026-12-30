@@ -28,6 +28,8 @@ export default class Message<T extends Types.Channels.AnyTextableChannel | Types
     private _cachedGuild?: T extends Types.Channels.AnyTextableGuildChannel ? Guild : Guild | null;
     /** The [activity](https://discord.com/developers/docs/resources/channel#message-object-message-activity-structure) associated with this message. */
     activity?: Types.Channels.MessageActivity;
+    /** The user who triggered this message, if not the author. For example, the user who added the bot for a bot's {@link Constants~MessageTypes.USER_JOIN | USER_JOIN } message. */
+    actor?: User;
     /**
      * The application associated with this message. This can be present in two scenarios:
      * * If the message was from an interaction or application owned webhook ({@link ClientApplication} if any shard has reached READY, {@link PartialApplication} otherwise).
@@ -205,6 +207,9 @@ export default class Message<T extends Types.Channels.AnyTextableChannel | Types
         }
         if (data.activity !== undefined) {
             this.activity = data.activity;
+        }
+        if (data.actor !== undefined) {
+            this.actor = this.client.users.update(data.actor);
         }
         if (data.attachments !== undefined) {
             if (this.attachments.size !== 0) {
@@ -590,6 +595,7 @@ export default class Message<T extends Types.Channels.AnyTextableChannel | Types
         return {
             ...super.toJSON(),
             activity: this.activity,
+            actor: this.actor?.toJSON(),
             applicationID: this.applicationID ?? undefined,
             attachments: this.attachments.map(attachment => attachment.toJSON()),
             author: this.author.toJSON(),

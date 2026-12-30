@@ -534,6 +534,7 @@ export interface JSONMember extends JSONBase {
 }
 export interface JSONMessage extends JSONBase {
     activity?: Types.Channels.MessageActivity;
+    actor?: JSONUser;
     applicationID?: string;
     attachments: Array<JSONAttachment>;
     author: JSONUser;
