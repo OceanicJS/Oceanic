@@ -1,0 +1,33 @@
+name: Post Release To Discord
+permissions:
+    contents: read
+on:
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: The tag of the release to post
+                required: true
+                type: string
+    workflow_call:
+        inputs:
+            tag:
+                required: true
+                type: string
+        secrets:
+            DISCORD_TOKEN:
+                required: true
+
+jobs:
+    post:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v6
+
+            # the script has no dependencies, so there's nothing to install
+            - name: Post Release
+              run: node scripts/discord-release.mjs
+              env:
+                  TAG: ${{ inputs.tag }}
+                  CHANNEL_ID: "1005493296887500880"
+                  DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+                  GITHUB_TOKEN: ${{ github.token }}
