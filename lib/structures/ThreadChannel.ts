@@ -170,7 +170,7 @@ export default class ThreadChannel<CH extends Types.Channels.AnyThreadChannel = 
      * @param messageID The ID of the message to delete.
      */
     async deleteMessage(messageID: string): Promise<void>;
-    /** @deprecated Discord no longer supports audit log reasons for deleting messages. This will be removed in `1.17.0`. */
+    /** @deprecated Discord no longer supports audit log reasons for deleting messages. This will be removed in `1.18.0`. */
     async deleteMessage(messageID: string, reason?: string): Promise<void>;
     async deleteMessage(messageID: string): Promise<void> {
         return this.client.rest.channels.deleteMessage(this.id, messageID);

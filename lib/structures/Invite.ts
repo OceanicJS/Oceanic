@@ -284,7 +284,7 @@ export default class Invite<CH extends Types.Invites.InviteChannel = Types.Invit
     /**
      * Update the target users for this invite. Requires being the inviter or having the `MANAGE_GUILD` permission.
      * @param users The IDs of the users to allow accepting the invite.
-     * @deprecated Use {@link Invite#updateTargetUsers | updateTargetUsers} instead. This will be removed in `1.17.0`.
+     * @deprecated Use {@link Invite#updateTargetUsers | updateTargetUsers} instead. This will be removed in `1.18.0`.
      */
     async updateInviteTargetUsers(users: Array<string>): Promise<null> {
         warning(WarningCodes.OCEANIC_INVITE_UPDATE_INVITE_TARGET_USERS_DEPRECATED);

@@ -857,7 +857,7 @@ export enum ChannelFlags {
     HIDE_MEDIA_DOWNLOAD_OPTIONS = 1 << 15,
     /** Group DM is used for guild join request interviews */
     IS_JOIN_REQUEST_INTERVIEW_CHANNEL = 1 << 16,
-    /** @deprecated Use `CHANNEL_OBFUSCATED`. This will be removed in `1.17.0` */
+    /** @deprecated Use `CHANNEL_OBFUSCATED`. This will be removed in `1.18.0` */
     OBFUSCATED = 1 << 17,
     /** Channel's metadata has been obfuscated because the current user cannot view it */
     CHANNEL_OBFUSCATED = 1 << 17,
@@ -1962,7 +1962,7 @@ export enum AttachmentFlags {
     IS_REMIX = 1 << 2,
     /** Attachment is a spoiler */
     IS_SPOILER = 1 << 3,
-    /** @deprecated Use `CONTAINS_EXPLICIT_CONTENT`. This will be removed in `1.17.0` */
+    /** @deprecated Use `CONTAINS_EXPLICIT_CONTENT`. This will be removed in `1.18.0` */
     CONTAINS_EXPLICIT_MEDIA = 1 << 4,
     /** Attachment was flagged as explicit by Discord's content scanning */
     CONTAINS_EXPLICIT_CONTENT = 1 << 4,
@@ -2253,7 +2253,7 @@ export const ApplicationEventWebhookEventTypes = [
 export type ApplicationEventWebhookEventType = typeof ApplicationEventWebhookEventTypes[number];
 
 export enum EmbedFlags {
-    /** @deprecated Use `CONTAINS_EXPLICIT_CONTENT`. This will be removed in `1.17.0` */
+    /** @deprecated Use `CONTAINS_EXPLICIT_CONTENT`. This will be removed in `1.18.0` */
     CONTAINS_EXPLICIT_MEDIA = 1 << 4,
     /** Embed's media was flagged as explicit by Discord's content scanning */
     CONTAINS_EXPLICIT_CONTENT = 1 << 4,

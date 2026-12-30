@@ -20,11 +20,11 @@ const WarningOptions = {
         message: "Providing both the token and auth options is redundant. The auth option will be used over token.",
     },
     [WarningCodes.OCEANIC_INVITE_UPDATE_INVITE_TARGET_USERS_DEPRECATED]: {
-        message: "Invite#updateInviteTargetUsers is deprecated and will be removed in 1.17.0. Use Invite#updateTargetUsers instead.",
+        message: "Invite#updateInviteTargetUsers is deprecated and will be removed in 1.18.0. Use Invite#updateTargetUsers instead.",
         type: "DeprecationWarning",
     },
     [WarningCodes.OCEANIC_CHANNELS_GET_PRIVATE_JOINED_ARCHIVED_THREADS_DEPRECATED]: {
-        message: "Channels#getPrivateJoinedArchivedThreads is deprecated and will be removed in 1.17.0. Use Channels#getJoinedPrivateArchivedThreads instead.",
+        message: "Channels#getPrivateJoinedArchivedThreads is deprecated and will be removed in 1.18.0. Use Channels#getJoinedPrivateArchivedThreads instead.",
         type: "DeprecationWarning",
     },
 } satisfies Record<WarningCodes, { detail?: string; message: string; type?: string }>;

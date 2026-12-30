@@ -320,7 +320,7 @@ export default class Channels {
      * @see [Delete Message](https://discord.com/developers/docs/resources/message#delete-message)
      */
     async deleteMessage(channelID: string, messageID: string): Promise<void>;
-    /** @deprecated Discord no longer supports audit log reasons for deleting messages. This will be removed in `1.17.0`. */
+    /** @deprecated Discord no longer supports audit log reasons for deleting messages. This will be removed in `1.18.0`. */
     async deleteMessage(channelID: string, messageID: string, reason?: string): Promise<void>;
     async deleteMessage(channelID: string, messageID: string): Promise<void> {
         await this._manager.authRequest<Types.Channels.RawMessage>({
@@ -1056,7 +1056,7 @@ export default class Channels {
      * @param options The options for getting the archived threads.
      * @caching This method **may** cache its result. The result will not be cached if the guild is not cached.
      * @caches {@link Guild#threads | Guild#threads}
-     * @deprecated Use {@link Channels#getJoinedPrivateArchivedThreads | getJoinedPrivateArchivedThreads} instead. This will be removed in `1.17.0`.
+     * @deprecated Use {@link Channels#getJoinedPrivateArchivedThreads | getJoinedPrivateArchivedThreads} instead. This will be removed in `1.18.0`.
      * @see [List Joined Private Archived Threads](https://discord.com/developers/docs/resources/channel#list-joined-private-archived-threads)
      */
     async getPrivateJoinedArchivedThreads(channelID: string, options?: Types.Channels.GetArchivedThreadsOptions): Promise<Types.Channels.ArchivedThreads<PrivateThreadChannel>> {
