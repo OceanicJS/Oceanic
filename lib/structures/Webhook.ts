@@ -92,9 +92,10 @@ export default class Webhook extends Base {
      * The url of this webhook's avatar.
      * @param format The format the url should be.
      * @param size The dimensions of the image.
+     * @param animated If the image should be animated, if possible. Only applies to `webp` and `avif`.
      */
-    avatarURL(format?: ImageFormat, size?: number): string | null {
-        return this.avatar === null ? null : this.client.util.formatImage(Routes.USER_AVATAR(this.id, this.avatar), format, size);
+    avatarURL(format?: ImageFormat, size?: number, animated?: boolean): string | null {
+        return this.avatar === null ? null : this.client.util.formatImage(Routes.USER_AVATAR(this.id, this.avatar), format, size, animated);
     }
 
     /**
@@ -229,9 +230,10 @@ export default class Webhook extends Base {
      * The url of this webhook's `sourceGuild` icon (only present on channel follower webhooks).
      * @param format The format the url should be.
      * @param size The dimensions of the image.
+     * @param animated If the image should be animated, if possible. Only applies to `webp` and `avif`.
      */
-    sourceGuildIconURL(format?: ImageFormat, size?: number): string | null {
-        return this.sourceGuild?.icon ? this.client.util.formatImage(Routes.GUILD_ICON(this.id, this.sourceGuild.icon), format, size) : null;
+    sourceGuildIconURL(format?: ImageFormat, size?: number, animated?: boolean): string | null {
+        return this.sourceGuild?.icon ? this.client.util.formatImage(Routes.GUILD_ICON(this.id, this.sourceGuild.icon), format, size, animated) : null;
     }
 
     override toJSON(): Types.JSON.JSONWebhook {

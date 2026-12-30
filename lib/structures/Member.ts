@@ -205,21 +205,23 @@ export default class Member extends Base {
     }
 
     /**
-     * The url of this member's avatar decoration (or their user avatar decoration). This will always be a png.
+     * The url of this member's avatar decoration (or their user avatar decoration).
      * Discord does not combine the decoration and their current avatar for you. This is ONLY the decoration.
      * @param size The dimensions of the image.
+     * @param format The format the url should be. Defaults to png, `gif` is not supported.
      */
-    avatarDecorationURL(size?: number): string | null {
-        return this.avatarDecorationData ? this.client.util.formatImage(Routes.AVATAR_DECORATION(this.avatarDecorationData.asset), "png", size) : this.user.avatarDecorationURL(size);
+    avatarDecorationURL(size?: number, format: Exclude<ImageFormat, "gif"> = "png"): string | null {
+        return this.avatarDecorationData ? this.client.util.formatImage(Routes.AVATAR_DECORATION(this.avatarDecorationData.asset), format, size) : this.user.avatarDecorationURL(size, format);
     }
 
     /**
      * The url of this user's guild avatar (or their user avatar if no guild avatar is set, or their default avatar if none apply).
      * @param format The format the url should be.
      * @param size The dimensions of the image.
+     * @param animated If the image should be animated, if possible. Only applies to `webp` and `avif`.
      */
-    avatarURL(format?: ImageFormat, size?: number): string {
-        return this.avatar === null ? this.user.avatarURL(format, size) : this.client.util.formatImage(Routes.GUILD_AVATAR(this.guildID, this.id, this.avatar), format, size);
+    avatarURL(format?: ImageFormat, size?: number, animated?: boolean): string {
+        return this.avatar === null ? this.user.avatarURL(format, size, animated) : this.client.util.formatImage(Routes.GUILD_AVATAR(this.guildID, this.id, this.avatar), format, size, animated);
     }
 
     /**
@@ -234,9 +236,10 @@ export default class Member extends Base {
      * The url of this user's guild banner (or their user banner if no guild banner is set).
      * @param format The format the url should be.
      * @param size The dimensions of the image.
+     * @param animated If the image should be animated, if possible. Only applies to `webp` and `avif`.
      */
-    bannerURL(format?: ImageFormat, size?: number): string | null {
-        return this.banner === null ? this.user.bannerURL(format, size) : this.client.util.formatImage(Routes.MEMBER_BANNER(this.guildID, this.id, this.banner), format, size);
+    bannerURL(format?: ImageFormat, size?: number, animated?: boolean): string | null {
+        return this.banner === null ? this.user.bannerURL(format, size, animated) : this.client.util.formatImage(Routes.MEMBER_BANNER(this.guildID, this.id, this.banner), format, size, animated);
     }
 
     /**

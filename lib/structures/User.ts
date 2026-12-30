@@ -145,30 +145,33 @@ export default class User extends Base {
     }
 
     /**
-     * The url of this user's avatar decoration. This will always be a png.
+     * The url of this user's avatar decoration.
      * Discord does not combine the decoration and their current avatar for you. This is ONLY the decoration.
      * @param size The dimensions of the image.
+     * @param format The format the url should be. Defaults to png, `gif` is not supported.
      */
-    avatarDecorationURL(size?: number): string | null {
-        return this.avatarDecorationData ? this.client.util.formatImage(Routes.AVATAR_DECORATION(this.avatarDecorationData.asset), "png", size) : null;
+    avatarDecorationURL(size?: number, format: Exclude<ImageFormat, "gif"> = "png"): string | null {
+        return this.avatarDecorationData ? this.client.util.formatImage(Routes.AVATAR_DECORATION(this.avatarDecorationData.asset), format, size) : null;
     }
 
     /**
      * The url of this user's avatar (or default avatar, if they have not set an avatar).
      * @param format The format the url should be.
      * @param size The dimensions of the image.
+     * @param animated If the image should be animated, if possible. Only applies to `webp` and `avif`.
      */
-    avatarURL(format?: ImageFormat, size?: number): string {
-        return this.avatar === null ? this.defaultAvatarURL() : this.client.util.formatImage(Routes.USER_AVATAR(this.id, this.avatar), format, size);
+    avatarURL(format?: ImageFormat, size?: number, animated?: boolean): string {
+        return this.avatar === null ? this.defaultAvatarURL() : this.client.util.formatImage(Routes.USER_AVATAR(this.id, this.avatar), format, size, animated);
     }
 
     /**
      * The url of this user's banner.
      * @param format The format the url should be.
      * @param size The dimensions of the image.
+     * @param animated If the image should be animated, if possible. Only applies to `webp` and `avif`.
      */
-    bannerURL(format?: ImageFormat, size?: number): string | null {
-        return this.banner ? this.client.util.formatImage(Routes.BANNER(this.id, this.banner), format, size) : null;
+    bannerURL(format?: ImageFormat, size?: number, animated?: boolean): string | null {
+        return this.banner ? this.client.util.formatImage(Routes.BANNER(this.id, this.banner), format, size, animated) : null;
     }
 
     /**

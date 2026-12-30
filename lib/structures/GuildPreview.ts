@@ -93,9 +93,10 @@ export default class GuildPreview extends Base {
      * The url of this guild's icon.
      * @param format The format the url should be.
      * @param size The dimensions of the image.
+     * @param animated If the image should be animated, if possible. Only applies to `webp` and `avif`.
      */
-    iconURL(format?: ImageFormat, size?: number): string | null {
-        return this.icon === null ? null : this.client.util.formatImage(Routes.GUILD_ICON(this.id, this.icon), format, size);
+    iconURL(format?: ImageFormat, size?: number, animated?: boolean): string | null {
+        return this.icon === null ? null : this.client.util.formatImage(Routes.GUILD_ICON(this.id, this.icon), format, size, animated);
     }
 
     /**

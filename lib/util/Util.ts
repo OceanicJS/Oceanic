@@ -360,14 +360,16 @@ export default class Util {
         return result;
     }
 
-    formatImage(url: string, format?: ImageFormat, size?: number): string {
+    formatImage(url: string, format?: ImageFormat, size?: number, animated?: boolean): string {
         if (!format || !ImageFormats.includes(format.toLowerCase() as ImageFormat)) {
             format = url.includes("/a_") ? "gif" : this._client.options.defaultImageFormat;
         }
         if (!size || !MEDIA_PROXY_SIZES.includes(size)) {
             size = this._client.options.defaultImageSize;
         }
-        return `${CDN_URL}${url}.${format}?size=${size}`;
+        // gifs are always animated, and other formats can't be
+        const query = animated && ["webp", "avif"].includes(format.toLowerCase()) ? "&animated=true" : "";
+        return `${CDN_URL}${url}.${format}?size=${size}${query}`;
     }
 
     getMagic(file: Buffer, len = 4): string {

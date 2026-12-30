@@ -43,6 +43,7 @@ export const ImageFormats = [
     "jpeg",
     "png",
     "webp",
+    "avif",
     "gif",
 ] as const;
 export type ImageFormat = typeof ImageFormats[number];
