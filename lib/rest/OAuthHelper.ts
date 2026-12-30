@@ -51,6 +51,10 @@ export default class OAuthHelper {
         if (options.state) {
             params.append("state", options.state);
         }
+        if (options.codeChallenge) {
+            params.append("code_challenge", options.codeChallenge);
+            params.append("code_challenge_method", options.codeChallengeMethod ?? "S256");
+        }
         if (options.integrationType !== undefined) {
             params.append("integration_type", String(options.integrationType));
         }

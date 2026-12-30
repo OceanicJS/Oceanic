@@ -62,6 +62,10 @@ export interface Connection {
 export interface OAuthURLOptions {
     /** The client id of the application. */
     clientID: string;
+    /** The [PKCE](https://discord.com/developers/docs/topics/oauth2#authorization-code-grant-pkce) code challenge. This is the unpadded base64url encoded SHA-256 hash of the code verifier. Cannot be used with the `role_connections.write` scope. */
+    codeChallenge?: string;
+    /** The method used to create the code challenge. Discord only supports `S256`, which is the default. */
+    codeChallengeMethod?: "S256";
     /** If the guild dropdown should be disabled. */
     disableGuildSelect?: boolean;
     /** The id of the guild to preselect. */
@@ -85,10 +89,12 @@ export interface OAuthURLOptions {
 export interface ExchangeCodeOptions {
     /** The id of the client the authorization was performed with. */
     clientID: string;
-    /** The secret of the client the authorization was performed with. */
-    clientSecret: string;
+    /** The secret of the client the authorization was performed with. This can be omitted if `codeVerifier` is provided. */
+    clientSecret?: string;
     /** The code from the authorization. */
     code: string;
+    /** The PKCE code verifier. Required if the authorization url included a code challenge. */
+    codeVerifier?: string;
     /** The redirect uri used in the authorization. */
     redirectURI: string;
 }
@@ -114,8 +120,8 @@ export interface ExchangeCodeResponse {
 export interface RefreshTokenOptions {
     /** The id of the client the authorization was performed with. */
     clientID: string;
-    /** The secret of the client the authorization was performed with. */
-    clientSecret: string;
+    /** The secret of the client the authorization was performed with. This can only be omitted if the application is a public client. */
+    clientSecret?: string;
     /** The refresh token from when the code was exchanged. */
     refreshToken: string;
 }

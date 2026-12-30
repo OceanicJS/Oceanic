@@ -70,8 +70,13 @@ export default class OAuth {
         options = this._manager.client.util._freeze(options);
         const form = new FormData();
         form.append("client_id", options.clientID);
-        form.append("client_secret", options.clientSecret);
+        if (options.clientSecret !== undefined) {
+            form.append("client_secret", options.clientSecret);
+        }
         form.append("code", options.code);
+        if (options.codeVerifier !== undefined) {
+            form.append("code_verifier", options.codeVerifier);
+        }
         form.append("grant_type", "authorization_code");
         form.append("redirect_uri", options.redirectURI);
         return this._manager.authRequest<Types.OAuth.RawExchangeCodeResponse>({
@@ -302,7 +307,9 @@ export default class OAuth {
         options = this._manager.client.util._freeze(options);
         const form = new FormData();
         form.append("client_id", options.clientID);
-        form.append("client_secret", options.clientSecret);
+        if (options.clientSecret !== undefined) {
+            form.append("client_secret", options.clientSecret);
+        }
         form.append("grant_type", "refresh_token");
         form.append("refresh_token", options.refreshToken);
         return this._manager.authRequest<Types.OAuth.RawRefreshTokenResponse>({
