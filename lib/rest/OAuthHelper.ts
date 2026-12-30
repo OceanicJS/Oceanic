@@ -51,7 +51,7 @@ export default class OAuthHelper {
         if (options.state) {
             params.append("state", options.state);
         }
-        if (options.integrationType) {
+        if (options.integrationType !== undefined) {
             params.append("integration_type", String(options.integrationType));
         }
         // a literal "+" is encoded as %2B, so any left over are spaces
