@@ -125,7 +125,7 @@ export interface GatewayOptions {
     maxResumeAttempts?: number;
     /**
      * The total number of shards across all running clients. Limit the number of shards per client via `firstShardID` & `lastShardID`.
-     * @defaultValue 1
+     * @defaultValue "auto"
      */
     maxShards?: number | "auto";
     /** Options for overriding default gateway behavior. */

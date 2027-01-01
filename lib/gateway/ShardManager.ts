@@ -80,7 +80,7 @@ export default class ShardManager extends Collection<number, Shard> {
             lookupDisallowedIntents: options.lookupDisallowedIntents ?? false,
             maxReconnectAttempts: options.maxReconnectAttempts ?? Infinity,
             maxResumeAttempts: options.maxResumeAttempts ?? 10,
-            maxShards: options.maxShards === "auto" || (options.maxShards && options.maxShards < 1) ? -1 : options.maxShards ?? -1,
+            maxShards: options.maxShards === undefined || options.maxShards === "auto" || options.maxShards < 1 ? -1 : options.maxShards,
             presence: {
                 activities: options.presence?.activities ?? [],
                 afk: options.presence?.afk ?? false,
