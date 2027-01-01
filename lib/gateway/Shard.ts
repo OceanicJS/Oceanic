@@ -41,7 +41,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
     private _guildsReceived: boolean;
     private _heartbeatInterval: NodeJS.Timeout | null;
     private _requestChannelInfoPromise: Record<string, { channels: Array<Types.Gateway.ChannelInfoWithChannel>; guildID: string; timeout: NodeJS.Timeout; reject(reason?: unknown): void; resolve(value: unknown): void }>;
-    private _requestMembersPromise: Record<string, { members: Array<Member>; received: number; timeout: NodeJS.Timeout; reject(reason?: unknown): void; resolve(value: unknown): void }>;
+    private _requestMembersPromise: Record<string, { members: Array<Member>; received: number; timeout: NodeJS.Timeout; reject(reason?: unknown): void; resolve(value: Array<Member>): void }>;
     private _requestSoundboardSoundsPromise: Record<string, { guildID: string; soundboardSounds: Array<Soundboard>; timeout: NodeJS.Timeout; reject(reason?: unknown): void; resolve(value: unknown): void }>;
     client!: Client;
     connectAttempts: number;
