@@ -183,6 +183,18 @@ export default class Util {
         this._client.emit("warn", message);
     }
 
+    attachmentsToRaw(attachments: Array<Types.Channels.MessageAttachment>): Array<Types.Channels.RawMessageAttachment> {
+        return attachments.map(attachment => ({
+            description: attachment.description,
+            duration_secs: attachment.durationSecs,
+            filename: attachment.filename,
+            id: attachment.id,
+            is_spoiler: attachment.isSpoiler,
+            title: attachment.title,
+            waveform: attachment.waveform,
+        }));
+    }
+
     componentsToParsed<T extends Types.Channels.AnyRawBaseComponent>(components: Array<T>): Array<Types.Channels.ToComponentFromRaw<T>> {
         return messageComponentsArrayFromRaw(components, this._warn.bind(this));
     }

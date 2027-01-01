@@ -608,10 +608,18 @@ export interface RawAttachment {
     waveform?: string;
     width?: number;
 }
-// @TODO verify what can be sent with `attachments` in message creation/deletion, this is an assumption
-export interface MessageAttachment extends Partial<Pick<RawAttachment, "description" | "filename">> {
+
+export interface RawMessageAttachment extends Partial<Pick<RawAttachment, "description" | "duration_secs" | "filename" | "title" | "waveform">> {
+    id?: string | number;
+    is_spoiler?: boolean;
+}
+
+export interface MessageAttachment extends Partial<Pick<RawAttachment, "description" | "filename" | "title" | "waveform">> {
+    /** The duration of the audio or video file. Required for voice messages. */
+    durationSecs?: number;
     /** The id of the attachment to edit, or the index of `files` to reference. */
     id?: string | number;
+    /** If the attachment should be marked as a spoiler. */
     isSpoiler?: boolean;
 }
 

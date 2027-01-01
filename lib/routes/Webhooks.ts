@@ -129,7 +129,7 @@ export default class Webhooks {
             path: Routes.WEBHOOK_MESSAGE(webhookID, token, messageID),
             json: {
                 allowed_mentions: this._manager.client.util.formatAllowedMentions(options.allowedMentions),
-                attachments: options.attachments,
+                attachments: options.attachments ? this._manager.client.util.attachmentsToRaw(options.attachments) : options.attachments,
                 components: options.components ? this._manager.client.util.componentsToRaw(options.components) : undefined,
                 content: options.content,
                 embeds: options.embeds ? this._manager.client.util.embedsToRaw(options.embeds) : undefined,
@@ -194,7 +194,7 @@ export default class Webhooks {
             query,
             json: {
                 allowed_mentions: this._manager.client.util.formatAllowedMentions(options.allowedMentions),
-                attachments: options.attachments,
+                attachments: options.attachments ? this._manager.client.util.attachmentsToRaw(options.attachments) : undefined,
                 avatar_url: options.avatarURL,
                 components: options.components ? this._manager.client.util.componentsToRaw(options.components) : undefined,
                 content: options.content,

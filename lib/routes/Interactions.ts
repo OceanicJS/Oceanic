@@ -50,7 +50,7 @@ export default class Interactions {
             case InteractionResponseTypes.UPDATE_MESSAGE: {
                 data = {
                     allowed_mentions: this._manager.client.util.formatAllowedMentions(options.data.allowedMentions),
-                    attachments: options.data.attachments,
+                    attachments: options.data.attachments ? this._manager.client.util.attachmentsToRaw(options.data.attachments) : undefined,
                     content: options.data.content,
                     components: options.data.components ? this._manager.client.util.componentsToRaw(options.data.components) : undefined,
                     embeds: options.data.embeds ? this._manager.client.util.embedsToRaw(options.data.embeds) : undefined,
