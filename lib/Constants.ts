@@ -1680,8 +1680,7 @@ export enum GatewayCapabilities {
 export type GatewayCapabilityNames = keyof typeof GatewayCapabilities;
 
 export type IntentNames = keyof typeof Intents;
-export type PrivilegedIntentNames = "GUILD_MEMBERS" | "GUILD_PRESENCES" | "MESSAGE_CONTENT";
-// @TODO: find a way to make the above not manual, if possible
+export type PrivilegedIntentNames = { [K in IntentNames]: (typeof Intents)[K] extends (typeof PrivilegedIntents)[number] ? K : never }[IntentNames];
 
 export const NonPrivilegedIntents = [
     Intents.GUILDS,
