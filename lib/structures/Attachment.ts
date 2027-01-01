@@ -58,6 +58,7 @@ export default class Attachment extends Base {
         this.placeholderVersion = data.placeholder_version;
         this.proxyURL = data.proxy_url;
         this.size = data.size;
+        this.title = data.title;
         this.url = data.url;
         this.waveform = data.waveform;
         this.width = data.width;
