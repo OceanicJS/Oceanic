@@ -785,7 +785,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
                 }
 
                 clearTimeout(this._requestMembersPromise[guildID].timeout);
-                this._requestMembersPromise[guildID].resolve(this._requestMembersPromise[guildID].received);
+                this._requestMembersPromise[guildID].resolve(this._requestMembersPromise[guildID].members);
             }
         }
 
