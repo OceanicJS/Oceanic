@@ -360,7 +360,7 @@ export default class Guild extends Base {
                 this.voiceStates.update({ ...voiceState, id: voiceState.user_id });
                 const channel = this.channels.get(voiceState.channel_id) as VoiceChannel | StageChannel;
                 const member = this.members.update({ id: voiceState.user_id, deaf: voiceState.deaf, mute: voiceState.mute }, this.id);
-                if (this._clientMember) {
+                if (this._clientMember?.id === voiceState.user_id) {
                     this._clientMember["update"]({ deaf: voiceState.deaf, mute: voiceState.mute });
                 }
                 // the `as` cast above lies about `.get()` never returning undefined - this is the real guard
