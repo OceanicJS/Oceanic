@@ -1001,7 +1001,6 @@ export async function VOICE_STATE_UPDATE(data: DispatchEventMap["VOICE_STATE_UPD
     if (data.guild_id && data.session_id && data.user_id === shard.client.user.id) {
         shard.client.voiceAdapters.get(data.guild_id)?.onVoiceStateUpdate(data as never);
     }
-    // @TODO voice states without guilds?
     if (!data.guild_id || !data.member) {
         return;
     }
