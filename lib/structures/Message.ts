@@ -336,6 +336,14 @@ export default class Message<T extends Types.Channels.AnyTextableChannel | Types
         if (data.pinned !== undefined) {
             this.pinned = data.pinned;
         }
+        if (data.poll) {
+            if (this.poll) {
+                this.poll["update"](data.poll);
+            } else {
+                this.poll = new Poll(data.poll, this.client, this);
+            }
+        }
+
         if (data.position !== undefined) {
             this.position = data.position;
         }
