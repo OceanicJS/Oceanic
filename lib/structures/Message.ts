@@ -141,19 +141,15 @@ export default class Message<T extends Types.Channels.AnyTextableChannel | Types
         this.update(data);
         // don't add webhook users to the cache
         this.author = data.webhook_id === undefined ? client.users.update(data.author) : new User(data.author, client);
-        if (data.application_id === undefined) {
-            this.applicationID = null;
-        } else {
-            if (client["_application"] && client.application.id === data.application_id) {
-                if (data.application) {
-                    client.application["update"](data.application);
-                }
-                this.application = client.application;
-            } else {
-                this.application = data.application ? new PartialApplication(data.application, client) : undefined;
+        if (data.application_id !== undefined && client["_application"] && client.application.id === data.application_id) {
+            if (data.application) {
+                client.application["update"](data.application);
             }
-            this.applicationID = data.application_id;
+            this.application = client.application;
+        } else {
+            this.application = data.application ? new PartialApplication(data.application, client) : undefined;
         }
+        this.applicationID = data.application_id ?? null;
     }
 
     /** The channel this message was created in. */

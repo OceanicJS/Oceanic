@@ -633,7 +633,7 @@ export interface RawAllowedMentions {
 export interface RawMessage {
     activity?: MessageActivity;
     actor?: Types.Users.RawUser;
-    application?: Types.Applications.RawApplication; // @TODO specific properties sent
+    application?: Types.Applications.RawPartialApplication;
     application_id?: string;
     attachments: Array<RawAttachment>;
     author: Types.Users.RawUser; // this can be an invalid user if `webhook_id` is set
