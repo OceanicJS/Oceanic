@@ -83,11 +83,12 @@ export default class ThreadChannel<CH extends Types.Channels.AnyThreadChannel = 
             this.lastMessage = data.last_message_id === null ? null : this.messages.get(data.last_message_id);
             this.lastMessageID = data.last_message_id;
         }
-        // @TODO look over this to see if we can make it "safer" (accessing Client#user)
-        if (data.member) {
-            const index = this.members.findIndex(m => m.userID === this.client.user.id);
+        // the member is always the current user, which may not be known when only using rest
+        const userID = this.client["_user"]?.id;
+        if (data.member && userID !== undefined) {
+            const index = this.members.findIndex(m => m.userID === userID);
             if (index === -1) {
-                this.members.push({ flags: data.member.flags, id: this.id, joinTimestamp: new Date(data.member.join_timestamp), userID: this.client.user.id });
+                this.members.push({ flags: data.member.flags, id: this.id, joinTimestamp: new Date(data.member.join_timestamp), userID });
             } else {
                 this.members[index] = {
                     ...this.members[index],
