@@ -63,8 +63,6 @@ export default class Guild extends Base {
     // if the guild was retrieved from rest
     private _rest;
     private _shard?: Shard;
-    /** This guild's afk voice channel. */
-    afkChannel?: VoiceChannel | null;
     /** The ID of this guild's afk voice channel. */
     afkChannelID: string | null;
     /** The seconds after which voice users will be moved to the afk channel. */
@@ -131,8 +129,6 @@ export default class Guild extends Base {
     name: string;
     /** The [nsfw level](https://discord.com/developers/docs/resources/guild#guild-object-guild-nsfw-level) of this guild. */
     nsfwLevel: GuildNSFWLevels;
-    /** The owner of this guild. */
-    owner?: User | null;
     /** The ID of the owner of this guild. */
     ownerID: string | null;
     /** The [preferred locale](https://discord.com/developers/docs/reference#locales) of this guild. */
@@ -145,20 +141,14 @@ export default class Guild extends Base {
     premiumTier: PremiumTiers;
     /** The guild's server tag, only present for guilds received over the gateway. */
     profile: Types.Guilds.GuildProfile | null;
-    /** The channel where notices from Discord are received. Only present in guilds with the `COMMUNITY` feature. */
-    publicUpdatesChannel?: Types.Channels.AnyTextableGuildChannel | null;
     /** The id of the channel where notices from Discord are received. Only present in guilds with the `COMMUNITY` feature. */
     publicUpdatesChannelID: string | null;
     /** @deprecated The region of this guild. */
     region?: string | null;
     /** The roles in this guild. */
     roles: TypedCollection<Types.Guilds.RawRole, Role, [guildID: string]>;
-    /** The channel where rules/guidelines are displayed. Only present in guilds with the `COMMUNITY` feature. */
-    rulesChannel?: TextChannel | null;
     /** The id of the channel where rules/guidelines are displayed. Only present in guilds with the `COMMUNITY` feature. */
     rulesChannelID: string | null;
-    /** The channel where safety related notices are posted. */
-    safetyAlertsChannel?: TextChannel | null;
     /** The ID if the channel where safety related notices are posted. */
     safetyAlertsChannelID: string | null;
     /** The scheduled events in this guild. */
@@ -171,8 +161,6 @@ export default class Guild extends Base {
     stageInstances: TypedCollection<Types.Guilds.RawStageInstance, StageInstance>;
     /** The custom stickers of this guild. */
     stickers: SimpleCollection<string, Types.Guilds.RawSticker, Types.Guilds.Sticker>;
-    /** The channel where welcome messages and boosts notices are posted. */
-    systemChannel?: TextChannel | null;
     /** The [flags](https://discord.com/developers/docs/resources/guild#guild-object-system-channel-flags) for the system channel. */
     systemChannelFlags: number;
     /** The ID of the channel where welcome messages and boosts notices are posted. */
@@ -189,8 +177,6 @@ export default class Guild extends Base {
     voiceStates: TypedCollection<Types.Voice.RawVoiceState, VoiceState>;
     /** The welcome screen configuration. Only present in guilds with the `WELCOME_SCREEN_ENABLED` feature. */
     welcomeScreen?: Types.Guilds.WelcomeScreen;
-    /** The channel the widget will generate an invite to, or `null` if set to no invite. */
-    widgetChannel?: Exclude<Types.Channels.AnyGuildChannel, CategoryChannel> | null;
     /** The id of the channel the widget will generate an invite to, or `null` if set to no invite. */
     widgetChannelID: string | null;
     /** If the widget is enabled. */
@@ -237,7 +223,6 @@ export default class Guild extends Base {
         this.mfaLevel = data.mfa_level;
         this.name = data.name;
         this.nsfwLevel = data.nsfw_level;
-        this.owner = data.owner_id === null ? null : client.users.get(data.owner_id)!;
         this.ownerID = data.owner_id;
         this.preferredLocale = data.preferred_locale;
         this.premiumProgressBarEnabled = data.premium_progress_bar_enabled;
@@ -382,6 +367,11 @@ export default class Guild extends Base {
         }
     }
 
+    /** This guild's afk voice channel. */
+    get afkChannel(): VoiceChannel | null | undefined {
+        return this.afkChannelID === null ? null : this.client.getChannel<VoiceChannel>(this.afkChannelID);
+    }
+
     /** The client's member for this guild. This will throw an error if the member is not cached. */
     get clientMember(): Member {
         this._clientMember ??= this.client["_user"] === undefined ? undefined : this.members.get(this.client["_user"].id);
@@ -394,6 +384,26 @@ export default class Guild extends Base {
         }
 
         return this._clientMember;
+    }
+
+    /** The owner of this guild. */
+    get owner(): User | null | undefined {
+        return this.ownerID === null ? null : this.client.users.get(this.ownerID);
+    }
+
+    /** The channel where notices from Discord are received. Only present in guilds with the `COMMUNITY` feature. */
+    get publicUpdatesChannel(): Types.Channels.AnyTextableGuildChannel | null | undefined {
+        return this.publicUpdatesChannelID === null ? null : this.client.getChannel<Types.Channels.AnyTextableGuildChannel>(this.publicUpdatesChannelID);
+    }
+
+    /** The channel where rules/guidelines are displayed. Only present in guilds with the `COMMUNITY` feature. */
+    get rulesChannel(): TextChannel | null | undefined {
+        return this.rulesChannelID === null ? null : this.client.getChannel<TextChannel>(this.rulesChannelID);
+    }
+
+    /** The channel where safety related notices are posted. */
+    get safetyAlertsChannel(): TextChannel | null | undefined {
+        return this.safetyAlertsChannelID === null ? null : this.client.getChannel<TextChannel>(this.safetyAlertsChannelID);
     }
 
     /** The shard this guild is on. Gateway only. */
@@ -411,6 +421,11 @@ export default class Guild extends Base {
             throw new TypeError(`Failed to determine shard for ${this.constructor.name}#shard (guild: ${this.id})`);
         }
         return this._shard;
+    }
+
+    /** The channel where welcome messages and boosts notices are posted. */
+    get systemChannel(): TextChannel | null | undefined {
+        return this.systemChannelID === null ? null : this.client.getChannel<TextChannel>(this.systemChannelID);
     }
 
     /** The voice adapter creator for this guild that can be used with [@discordjs/voice](https://discord.js.org/#/docs/voice/main/general/welcome) to play audio in voice and stage channels. */
@@ -440,6 +455,11 @@ export default class Guild extends Base {
                 destroy: () => this.client.voiceAdapters.delete(this.id),
             };
         };
+    }
+
+    /** The channel the widget will generate an invite to, or `null` if set to no invite. */
+    get widgetChannel(): Exclude<Types.Channels.AnyGuildChannel, CategoryChannel> | null | undefined {
+        return this.widgetChannelID === null ? null : this.client.getChannel<Exclude<Types.Channels.AnyGuildChannel, CategoryChannel>>(this.widgetChannelID);
     }
 
     private toggleFeature(feature: MutableGuildFeatures, enable: boolean, reason?: string): Promise<Guild> {
@@ -475,7 +495,6 @@ export default class Guild extends Base {
 
     protected override update(data: Partial<Types.Guilds.RawGuild>): void {
         if (data.afk_channel_id !== undefined) {
-            this.afkChannel = data.afk_channel_id === null ? null : this.client.getChannel<VoiceChannel>(data.afk_channel_id);
             this.afkChannelID = data.afk_channel_id;
         }
         if (data.afk_timeout !== undefined) {
@@ -564,7 +583,6 @@ export default class Guild extends Base {
         }
         if (data.owner_id !== undefined) {
             this.ownerID = data.owner_id;
-            this.owner = data.owner_id === null ? null : this.client.users.get(data.owner_id)!;
         }
         if (data.preferred_locale !== undefined) {
             this.preferredLocale = data.preferred_locale;
@@ -582,18 +600,15 @@ export default class Guild extends Base {
             this.profile = data.profile;
         }
         if (data.public_updates_channel_id !== undefined) {
-            this.publicUpdatesChannel = data.public_updates_channel_id === null ? null : this.client.getChannel<Types.Channels.AnyTextableGuildChannel>(data.public_updates_channel_id);
             this.publicUpdatesChannelID = data.public_updates_channel_id;
         }
         if (data.region !== undefined) {
             this.region = data.region;
         }
         if (data.rules_channel_id !== undefined) {
-            this.rulesChannel = data.rules_channel_id === null ? null : this.client.getChannel<TextChannel>(data.rules_channel_id);
             this.rulesChannelID = data.rules_channel_id;
         }
         if (data.safety_alerts_channel_id !== undefined) {
-            this.safetyAlertsChannel = data.safety_alerts_channel_id === null ? null : this.client.getChannel<TextChannel>(data.safety_alerts_channel_id);
             this.safetyAlertsChannelID = data.safety_alerts_channel_id;
         }
         if (data.splash !== undefined) {
@@ -607,7 +622,6 @@ export default class Guild extends Base {
             this.systemChannelFlags = data.system_channel_flags;
         }
         if (data.system_channel_id !== undefined) {
-            this.systemChannel = data.system_channel_id === null ? null : this.client.getChannel<TextChannel>(data.system_channel_id);
             this.systemChannelID = data.system_channel_id;
         }
         if (data.vanity_url_code !== undefined) {
@@ -628,7 +642,6 @@ export default class Guild extends Base {
             };
         }
         if (data.widget_channel_id !== undefined) {
-            this.widgetChannel = data.widget_channel_id === null ? null : this.client.getChannel<Exclude<Types.Channels.AnyGuildChannel, CategoryChannel>>(data.widget_channel_id);
             this.widgetChannelID = data.widget_channel_id;
         }
         if (data.widget_enabled !== undefined) {
