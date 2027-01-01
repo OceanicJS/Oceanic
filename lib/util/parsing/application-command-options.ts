@@ -4,7 +4,11 @@ export function fromRaw(option: Types.Applications.RawApplicationCommandOption):
     return {
         autocomplete: option.autocomplete,
         channelTypes: option.channel_types,
-        choices: option.choices,
+        choices: option.choices?.map(choice => ({
+            name: choice.name,
+            nameLocalizations: choice.name_localizations ?? undefined,
+            value: choice.value,
+        })),
         description: option.description,
         descriptionLocalizations: option.description_localizations,
         descriptionLocalized: option.description_localized,
