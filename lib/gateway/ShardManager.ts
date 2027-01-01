@@ -310,12 +310,12 @@ export default class ShardManager extends Collection<number, Shard> {
     disconnect(reconnect = this.options.autoReconnect): void {
         if (!reconnect) {
             this.connected = false;
+            this._resetConnectQueue();
         }
 
         this.client.ready = false;
         for (const [,shard] of this) shard.disconnect(reconnect);
         this.client.time.reset();
-        this._resetConnectQueue();
     }
 
     spawn(id: number): void {
