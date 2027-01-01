@@ -193,13 +193,6 @@ export default class ShardManager extends Collection<number, Shard> {
         this.tryConnect();
     }
 
-    private _forGuild(guild: string): Shard | undefined {
-        if (this.options.maxShards === -1) {
-            return undefined;
-        }
-        return this.get((this.client.guildShardMap.get(guild) ?? Number((BigInt(guild) >> 22n) % BigInt(this.options.maxShards))));
-    }
-
     private async _gatewayURLForShard(shard: Shard): Promise<string> {
         if (this.options.override.url !== undefined) {
             return this.options.override.url(shard, this.options.shardIDs.length);
@@ -316,6 +309,22 @@ export default class ShardManager extends Collection<number, Shard> {
         this.client.ready = false;
         for (const [,shard] of this) shard.disconnect(reconnect);
         this.client.time.reset();
+    }
+
+    /**
+     * Get the shard for a guild.
+     * @param guildID The ID of the guild to get the shard of.
+     */
+    forGuild(guildID: string): Shard | undefined {
+        if (this.options.maxShards === -1) {
+            return undefined;
+        }
+
+        const map = this.client.guildShardMap.get(guildID);
+        if (map) return this.get(map);
+
+        const id = Number((BigInt(guildID) >> 22n) % BigInt(this.options.maxShards));
+        return this.get(id);
     }
 
     spawn(id: number): void {

@@ -665,7 +665,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
         this.reset();
 
         for (const [guildID, voiceAdapter] of this.client.voiceAdapters) {
-            if (this.client.shards["_forGuild"](guildID)?.id === this.id) {
+            if (this.client.shards.forGuild(guildID)?.id === this.id) {
                 voiceAdapter.destroy();
             }
         }

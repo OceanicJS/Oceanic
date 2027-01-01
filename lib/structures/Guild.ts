@@ -408,7 +408,7 @@ export default class Guild extends Base {
 
     /** The shard this guild is on. Gateway only. */
     get shard(): Shard {
-        this._shard ??= this.client.shards["_forGuild"](this.id);
+        this._shard ??= this.client.shards.forGuild(this.id);
         if (this.client.options.restMode) {
             throw new TypeError(`${this.constructor.name}#shard will not be present with rest mode enabled.`);
         }
@@ -430,7 +430,7 @@ export default class Guild extends Base {
 
     /** The voice adapter creator for this guild that can be used with [@discordjs/voice](https://discord.js.org/#/docs/voice/main/general/welcome) to play audio in voice and stage channels. */
     get voiceAdapterCreator(): DiscordGatewayAdapterCreator {
-        this._shard ??= this.client.shards["_forGuild"](this.id);
+        this._shard ??= this.client.shards.forGuild(this.id);
         if (this.client.options.restMode) {
             throw new TypeError(`${this.constructor.name}#voiceAdapterCreator cannot be used with rest mode enabled.`);
         }
