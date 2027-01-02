@@ -501,7 +501,7 @@ export default class Guild extends Base {
             this.afkTimeout = data.afk_timeout;
         }
         if (data.application_id !== undefined) {
-            this.application = this.client["_application"] && data.application_id === null ? null : (this.client.application.id === data.application_id ? this.client.application : undefined);
+            this.application = data.application_id === null ? null : (this.client["_application"]?.id === data.application_id ? this.client["_application"] : undefined);
             this.applicationID = data.application_id;
         }
         if (data.approximate_member_count !== undefined) {
