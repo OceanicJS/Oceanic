@@ -49,7 +49,7 @@
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^22.20.7",
     "@types/ws": "^8.18.2",
-    "@uwu-codes/eslint-config": "^2.0.10",
+    "@uwu-codes/eslint-config": "^2.0.11",
     "eslint": "^9.39.5",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-import-newlines": "^1.4.1",
