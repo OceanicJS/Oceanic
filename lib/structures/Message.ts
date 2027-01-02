@@ -302,6 +302,7 @@ export default class Message<T extends Types.Channels.AnyTextableChannel | Types
                 failIfNotExists: data.message_reference.fail_if_not_exists,
                 guildID: data.message_reference.guild_id,
                 messageID: data.message_reference.message_id,
+                type: data.message_reference.type,
             };
         }
 

@@ -733,6 +733,7 @@ export interface RawMessageReference {
     fail_if_not_exists: boolean;
     guild_id: string;
     message_id: string;
+    type?: MessageReferenceType;
 }
 
 export interface RawMessageInteraction {
