@@ -29,16 +29,33 @@ export default class Poll {
         this.layoutType = data.layout_type;
         this.message = message;
         this.question = data.question;
-        const res = data.results ?? { answer_counts: [], is_finalized: false };
         this.results = {
-            answerCounts: res.answer_counts.map(a => ({
-                count: a.count,
-                id: a.id,
-                meVoted: a.me_voted,
-                users: [],
-            })),
-            isFinalized: res.is_finalized,
+            answerCounts: [],
+            isFinalized: false,
         };
+        this.update(data);
+    }
+
+    /** The user that created this poll. */
+    get creator(): User {
+        return this.message.author;
+    }
+
+    protected update(data: Types.Channels.RawPoll): void {
+        this.expiry = new Date(data.expiry);
+        if (data.results) {
+            const oldCounts = this.results.answerCounts;
+            this.results = {
+                answerCounts: data.results.answer_counts.map(a => ({
+                    count: a.count,
+                    id: a.id,
+                    meVoted: a.me_voted,
+                    users: oldCounts.find(old => old.id === a.id)?.users ?? [],
+                })),
+                isFinalized: data.results.is_finalized,
+            };
+        }
+
         // this makes working with this much easier as a developer. We still have systems in place to insert missing answerCounts, if needs be
         for (const answer of data.answers) {
             if (!this.results.answerCounts.some(a => a.id === answer.answer_id)) {
@@ -50,11 +67,6 @@ export default class Poll {
                 });
             }
         }
-    }
-
-    /** The user that created this poll. */
-    get creator(): User {
-        return this.message.author;
     }
 
     /** End this poll now. */
