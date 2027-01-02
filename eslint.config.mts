@@ -55,6 +55,8 @@ export default defineConfig(
                 },
             ],
             "@typescript-eslint/no-dynamic-delete": "off",
+            // default branches handle values Discord sends that the types don't know about yet
+            "@typescript-eslint/no-unsafe-never": "off",
         },
     },
     {

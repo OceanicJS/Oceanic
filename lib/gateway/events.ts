@@ -544,7 +544,7 @@ export async function MESSAGE_POLL_VOTE_ADD(data: DispatchEventMap["MESSAGE_POLL
     const user = shard.client.users.get(data.user_id) ?? { id: data.user_id };
     const channel = shard.client.getChannel<Types.Channels.AnyTextableChannel>(data.channel_id) ?? { id: data.channel_id };
     const guild = data.guild_id ? shard.client.guilds.get(data.guild_id) : undefined;
-    const message = (channel instanceof Channel ? channel.messages.get(data.message_id) : undefined) ?? { channel, channelID: channel.id, guild, guildID: guild?.id, id: data.message_id };
+    const message: Types.Channels.PossiblyUncachedMessage = (channel instanceof Channel ? channel.messages.get(data.message_id) : undefined) ?? { channel, channelID: channel.id, guild, guildID: guild?.id, id: data.message_id };
     let answer: Types.Channels.PollAnswer | { answerID: number } = { answerID: data.answer_id };
     if (message instanceof Message && message.poll !== undefined) {
         const pollAnswer = message.poll.answers.find(a => a.answerID === data.answer_id);
@@ -561,7 +561,7 @@ export async function MESSAGE_POLL_VOTE_REMOVE(data: DispatchEventMap["MESSAGE_P
     const user = shard.client.users.get(data.user_id) ?? { id: data.user_id };
     const channel = shard.client.getChannel<Types.Channels.AnyTextableChannel>(data.channel_id) ?? { id: data.channel_id };
     const guild = data.guild_id ? shard.client.guilds.get(data.guild_id) : undefined;
-    const message = (channel instanceof Channel ? channel.messages.get(data.message_id) : undefined) ?? { channel, channelID: channel.id, guild, guildID: guild?.id, id: data.message_id };
+    const message: Types.Channels.PossiblyUncachedMessage = (channel instanceof Channel ? channel.messages.get(data.message_id) : undefined) ?? { channel, channelID: channel.id, guild, guildID: guild?.id, id: data.message_id };
     let answer: Types.Channels.PollAnswer | { answerID: number } = { answerID: data.answer_id };
     if (message instanceof Message && message.poll !== undefined) {
         const pollAnswer = message.poll.answers.find(a => a.answerID === data.answer_id);

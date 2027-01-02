@@ -102,7 +102,7 @@ export default class Role extends Base {
             this.hoist = data.hoist;
         }
         if (data.icon !== undefined) {
-            this.icon = data.icon ?? null;
+            this.icon = data.icon;
         }
         if (data.mentionable !== undefined) {
             this.mentionable = data.mentionable;
@@ -117,7 +117,7 @@ export default class Role extends Base {
             this.position = data.position;
         }
         if (data.unicode_emoji !== undefined) {
-            this.unicodeEmoji = data.unicode_emoji ?? null;
+            this.unicodeEmoji = data.unicode_emoji;
         }
 
         this.tags = {

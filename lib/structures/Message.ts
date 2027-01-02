@@ -619,7 +619,7 @@ export default class Message<T extends Types.Channels.AnyTextableChannel | Types
                 targetMessageID: im.targetMessageID,
                 targetUser: im.targetUser instanceof User ? im.targetUser.toJSON() : im.targetUser,
                 type: im.type,
-                user: im.user instanceof User ? im.user.toJSON() : im.user,
+                user: im.user.toJSON(),
                 triggeringInteractionMetadata: im.triggeringInteractionMetadata === undefined ? undefined : {
                     authorizingIntegrationOwners: im.triggeringInteractionMetadata.authorizingIntegrationOwners,
                     id: im.triggeringInteractionMetadata.id,
@@ -628,7 +628,7 @@ export default class Message<T extends Types.Channels.AnyTextableChannel | Types
                     targetMessageID: im.triggeringInteractionMetadata.targetMessageID,
                     targetUser: im.triggeringInteractionMetadata.targetUser instanceof User ? im.triggeringInteractionMetadata.targetUser.toJSON() : im.triggeringInteractionMetadata.targetUser,
                     type: im.triggeringInteractionMetadata.type,
-                    user: im.triggeringInteractionMetadata.user instanceof User ? im.triggeringInteractionMetadata.user.toJSON() : im.triggeringInteractionMetadata.user,
+                    user: im.triggeringInteractionMetadata.user.toJSON(),
                 },
             },
             mentionChannels: this.mentionChannels,

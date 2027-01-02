@@ -192,7 +192,7 @@ export default class Guilds {
      */
     async createBan(guildID: string, userID: string, options?: Types.Guilds.CreateBanOptions): Promise<void> {
         options = this._manager.client.util._freeze(options);
-        let deleteMessageSeconds: number | undefined = options?.deleteMessageSeconds;
+        let deleteMessageSeconds = options?.deleteMessageSeconds;
         if (options?.deleteMessageDays !== undefined && !Object.hasOwn(options, "deleteMessageSeconds")) {
             deleteMessageSeconds = options.deleteMessageDays * 86400;
         }
@@ -1318,7 +1318,7 @@ export default class Guilds {
         } else {
             chosenOption = "after";
         }
-        let optionValue = options?.[chosenOption] ?? undefined;
+        let optionValue = options?.[chosenOption];
 
         let bans: Array<Types.Guilds.Ban> = [];
         while (bans.length < limit) {

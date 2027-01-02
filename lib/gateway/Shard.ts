@@ -826,7 +826,7 @@ export default class Shard extends TypedEmitter<Types.Events.ShardEvents> {
             const func = (): void => {
                 // anything still queued from an old connection is dropped, or it could be sent before identify on the new one
                 if (++i >= waitFor && this.ws === ws && ws.readyState === WebSocket.OPEN) {
-                    const d: string | Buffer = Erlpack ? Erlpack.pack({ op, d: data }) : JSON.stringify({ op, d: data });
+                    const d = Erlpack ? Erlpack.pack({ op, d: data }) : JSON.stringify({ op, d: data });
                     ws.send(d);
                     if (typeof data === "object" && data && "token" in data) {
                         (data as { token: string }).token = "[REMOVED]";

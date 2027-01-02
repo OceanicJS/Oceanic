@@ -42,7 +42,7 @@ export default class Webhook extends Base {
         super(data.id, client);
         this.application = (!client["_application"] || data.application_id === null) ? null : (client.application.id === data.application_id ? client.application : undefined);
         this.applicationID = data.application_id;
-        this.avatar = data.avatar ?? null;
+        this.avatar = data.avatar;
         this.channelID = data.channel_id;
         this.guildID = data.guild_id ?? null;
         this.name = data.name;
@@ -241,7 +241,7 @@ export default class Webhook extends Base {
             ...super.toJSON(),
             applicationID: this.applicationID,
             avatar: this.avatar,
-            channelID: this.channelID ?? null,
+            channelID: this.channelID,
             guildID: this.guildID,
             name: this.name,
             sourceChannel: this.sourceChannel,

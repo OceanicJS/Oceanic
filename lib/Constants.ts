@@ -481,7 +481,7 @@ export enum ChannelTypes {
 }
 
 function exclude<T extends ChannelTypes, E extends ChannelTypes>(original: ReadonlyArray<T>, excludeTypes: ReadonlyArray<E>): Array<Exclude<T, E>> {
-    return original.filter((value: T) => !excludeTypes.includes(value as unknown as E)) as Array<Exclude<T, E>>;
+    return original.filter(value => !excludeTypes.includes(value as unknown as E)) as Array<Exclude<T, E>>;
 }
 
 export const AnyChannelTypes = Object.values(ChannelTypes).filter(v => typeof v === "number") as Array<ChannelTypes>;
