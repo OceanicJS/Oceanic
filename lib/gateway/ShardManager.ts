@@ -147,7 +147,7 @@ export default class ShardManager extends Collection<number, Shard> {
                             bitmask = AllIntents;
                             break;
                         } else if (intent === "ALL_NON_PRIVILEGED") {
-                            bitmask = AllNonPrivilegedIntents;
+                            bitmask |= AllNonPrivilegedIntents;
                             continue;
                         }
                         client.emit("warn", `Unknown intent: ${intent}`);
